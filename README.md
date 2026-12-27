@@ -111,10 +111,7 @@ define('SITE_URL', 'http://localhost/fakechecker-rdc'); // URL de votre site
 ```
 
 **4. Créer le dossier uploads**
-```bash
-mkdir -p public/uploads/informations
-mkdir -p public/uploads/avatars
-chmod 755 public/uploads
+
 ```
 
 **5. Accéder au site**
@@ -125,11 +122,6 @@ chmod 755 public/uploads
 
 ## 🔑 Comptes par défaut
 
-| Rôle         | Email                           | Mot de passe   |
-|-------------|--------------------------------|----------------|
-| Administrateur | admin@fakechecker-rdc.cd      | Admin@2024!    |
-| Vérificateur  | verificateur@fakechecker-rdc.cd | Admin@2024!   |
-| Utilisateur   | utilisateur@fakechecker-rdc.cd  | Admin@2024!   |
 
 > ⚠️ **Important**: Changez ces mots de passe en production !
 
