@@ -217,8 +217,8 @@ Le site est entièrement responsive et adapté aux :
 ---
 
 ## 📧 Contact
-- **Email**: contact@fakechecker-rdc.cd
-- **Site**: http://www.fakechecker-rdc.cd
+- **Email**: yumakinombe@gmail.com
+- **Phone**: +243979595702
 
 ---
 
