@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapports - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>📋 Rapports & Exports</h1>
+        <p>Générez et téléchargez des rapports analytiques complets sur la désinformation en RDC</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Rapports</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="generateReport()">📊 Générer Rapport Complet</button>
+      </div>
+    </div>
+
+    <!-- Rapports disponibles -->
+    <div class="section-title fade-in">📄 Rapports Disponibles</div>
+    <div class="grid-auto fade-in" style="margin-bottom:22px">
+      <div class="report-card">
+        <div class="report-card-header">
+          <h4>📊 Rapport Mensuel - Janvier 2026</h4>
+          <p>Analyse complète des fake news détectées en janvier</p>
+        </div>
+        <div class="report-card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="badge badge-danger">89 fake news</span>
+            <span class="badge badge-warning">62 signalements</span>
+            <span class="badge badge-primary">142 analyses</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted)">
+            <p>📅 Période: 01/01/2026 - 31/01/2026</p>
+            <p>🕒 Généré: 01/02/2026 09:15</p>
+          </div>
+        </div>
+        <div class="report-card-footer">
+          <button class="btn btn-primary btn-sm" onclick="ExportManager.exportRapportComplet('mensuel')">📄 PDF</button>
+          <button class="btn btn-success btn-sm" onclick="ExportManager.exportPublicationsExcel()">📊 Excel</button>
+          <button class="btn btn-info btn-sm" onclick="ExportManager.exportPublicationsCSV()">📋 CSV</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="previewReport()">👁️ Aperçu</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-card-header">
+          <h4>📊 Rapport Décembre 2025</h4>
+          <p>Analyse complète des fake news en décembre</p>
+        </div>
+        <div class="report-card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="badge badge-danger">58 fake news</span>
+            <span class="badge badge-warning">39 signalements</span>
+            <span class="badge badge-primary">95 analyses</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted)">
+            <p>📅 Période: 01/12/2025 - 31/12/2025</p>
+            <p>🕒 Généré: 02/01/2025 08:00</p>
+          </div>
+        </div>
+        <div class="report-card-footer">
+          <button class="btn btn-primary btn-sm" onclick="ExportManager.exportRapportComplet('decembre')">📄 PDF</button>
+          <button class="btn btn-success btn-sm" onclick="ExportManager.exportPublicationsExcel()">📊 Excel</button>
+          <button class="btn btn-info btn-sm" onclick="ExportManager.exportPublicationsCSV()">📋 CSV</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-card-header">
+          <h4>📋 Rapport Annuel 2025</h4>
+          <p>Bilan annuel de la désinformation en RDC</p>
+        </div>
+        <div class="report-card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="badge badge-danger">620 fake news</span>
+            <span class="badge badge-warning">420 signalements</span>
+            <span class="badge badge-primary">892 analyses</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted)">
+            <p>📅 Période: 01/01/2025 - 31/12/2023</p>
+            <p>🕒 Généré: 05/01/2025 10:00</p>
+          </div>
+        </div>
+        <div class="report-card-footer">
+          <button class="btn btn-primary btn-sm" onclick="ExportManager.exportRapportComplet('annuel2023')">📄 PDF</button>
+          <button class="btn btn-success btn-sm" onclick="ExportManager.exportPublicationsExcel()">📊 Excel</button>
+          <button class="btn btn-info btn-sm" onclick="ExportManager.exportStatsPDF()">📊 Stats</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Génération de rapport personnalisé -->
+    <div class="card fade-in" style="margin-bottom:22px">
+      <div class="card-header">
+        <h3>⚙️ Générer un Rapport Personnalisé</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Type de rapport</label>
+            <select class="form-control" id="reportType">
+              <option value="complet">Rapport complet</option>
+              <option value="publications">Publications seulement</option>
+              <option value="signalements">Signalements seulement</option>
+              <option value="statistiques">Statistiques seulement</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date de début</label>
+            <input type="date" class="form-control" id="reportDateFrom" value="2026-01-01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date de fin</label>
+            <input type="date" class="form-control" id="reportDateTo" value="2026-01-31">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Province</label>
+            <select class="form-control" id="reportProvince">
+              <option value="toutes">Toutes les provinces</option>
+              <option value="Kinshasa">Kinshasa</option>
+              <option value="Nord-Kivu">Nord-Kivu</option>
+              <option value="Katanga">Katanga</option>
+              <option value="Kasaï">Kasaï</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Format</label>
+            <select class="form-control" id="reportFormat">
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel (.xls)</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Inclure graphiques</label>
+            <select class="form-control" id="reportCharts">
+              <option value="oui">Oui</option>
+              <option value="non">Non</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="generateCustomReport()">🚀 Générer le Rapport</button>
+          <button class="btn btn-outline-secondary" onclick="previewReport()">👁️ Aperçu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphique résumé -->
+    <div class="grid-2 fade-in">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Résumé Graphique - Ce Mois</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:250px">
+            <canvas id="reportChart1"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Tendance des Signalements</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:250px">
+            <canvas id="reportChart2"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('rapports.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Rapports', 'rapports.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  setTimeout(() => {
+    createStatusChart('reportChart1');
+    createMonthlyChart('reportChart2');
+  }, 200);
+  NotificationsSystem.start(40000);
+});
+
+function generateReport() {
+  Loader.show('Génération du rapport en cours...');
+  setTimeout(() => {
+    Loader.hide();
+    ExportManager.exportRapportComplet('mensuel');
+  }, 1500);
+}
+
+function generateCustomReport() {
+  const type = document.getElementById('reportType').value;
+  const format = document.getElementById('reportFormat').value;
+  Loader.show(`Génération rapport ${type} en format ${format.toUpperCase()}...`);
+  setTimeout(() => {
+    Loader.hide();
+    if (format === 'pdf') ExportManager.exportRapportComplet(type);
+    else if (format === 'excel') ExportManager.exportPublicationsExcel();
+    else ExportManager.exportPublicationsCSV();
+  }, 1800);
+}
+
+function previewReport() {
+  Loader.show('Chargement de l\'aperçu...');
+  setTimeout(() => {
+    Loader.hide();
+    ExportManager.exportRapportComplet('preview');
+  }, 800);
+}
+</script>
+</body>
+</html>

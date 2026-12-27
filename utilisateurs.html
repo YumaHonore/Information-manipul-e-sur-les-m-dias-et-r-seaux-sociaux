@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utilisateurs - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>👥 Gestion des Utilisateurs</h1>
+        <p>Gérez les comptes, rôles et permissions des utilisateurs de la plateforme</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Utilisateurs</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportUsersCSV()">📋 Export CSV</button>
+        <button class="btn btn-primary" onclick="openAddUser()">➕ Nouvel Utilisateur</button>
+      </div>
+    </div>
+
+    <!-- Stats rôles -->
+    <div class="stats-grid fade-in" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="stat-card" style="--stat-color:#1a237e;--stat-bg:rgba(26,35,126,0.1)">
+        <div class="stat-icon">👑</div>
+        <div class="stat-info"><h3 id="countAdmin">0</h3><p>Administrateurs</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:#e53935;--stat-bg:rgba(229,57,53,0.1)">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-info"><h3 id="countMod">0</h3><p>Modérateurs</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:#00796b;--stat-bg:rgba(0,121,107,0.1)">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-info"><h3 id="countAnalyste">0</h3><p>Analystes</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:#7b1fa2;--stat-bg:rgba(123,31,162,0.1)">
+        <div class="stat-icon">👁️</div>
+        <div class="stat-info"><h3 id="countVisiteur">0</h3><p>Visiteurs</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:#00c853;--stat-bg:rgba(0,200,83,0.1)">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info"><h3 id="countActive">0</h3><p>Actifs</p></div>
+      </div>
+    </div>
+
+    <!-- Recherche -->
+    <div class="card fade-in" style="margin-bottom:20px">
+      <div class="card-body" style="padding:14px 22px">
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <span class="si">🔍</span>
+            <input type="text" id="userSearch" placeholder="Rechercher par nom, email..." oninput="filterUsers()">
+          </div>
+          <select class="form-control" id="filterRole" style="width:auto" onchange="filterUsers()">
+            <option value="tous">Tous les rôles</option>
+            <option value="admin">Administrateur</option>
+            <option value="moderateur">Modérateur</option>
+            <option value="analyste">Analyste</option>
+            <option value="visiteur">Visiteur</option>
+          </select>
+          <select class="form-control" id="filterStatus" style="width:auto" onchange="filterUsers()">
+            <option value="tous">Tous les statuts</option>
+            <option value="active">Actifs</option>
+            <option value="inactive">Inactifs</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cartes utilisateurs -->
+    <div class="grid-auto fade-in" id="usersGrid" style="margin-bottom:22px"></div>
+
+    <!-- Table -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>📋 Liste complète</h3>
+        <span class="badge badge-primary" id="userCount">0</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Analyses</th>
+                <th>Signalements</th>
+                <th>Dernière connexion</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="userModalTitle">➕ Nouvel Utilisateur</h3>
+      <button class="modal-close" onclick="Modal.close('userModal')">✕</button>
+    </div>
+    <div class="modal-body" id="userModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+const roleColors = { admin:'#1a237e', moderateur:'#e53935', analyste:'#00796b', visiteur:'#7b1fa2' };
+const roleIcons = { admin:'👑', moderateur:'🛡️', analyste:'🔍', visiteur:'👁️' };
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  if (!SessionManager.hasRole(['admin'])) {
+    Toast.error('Accès refusé', 'Seuls les administrateurs peuvent accéder à cette page.');
+    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+    return;
+  }
+  document.getElementById('sidebar').innerHTML = buildSidebar('utilisateurs.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Utilisateurs', 'utilisateurs.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadUsers();
+  NotificationsSystem.start(40000);
+});
+
+function loadUsers() {
+  const query = document.getElementById('userSearch').value.toLowerCase();
+  const role = document.getElementById('filterRole').value;
+  const status = document.getElementById('filterStatus').value;
+
+  let users = UsersManager.getAll();
+  if (query) users = users.filter(u => u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query));
+  if (role !== 'tous') users = users.filter(u => u.role === role);
+  if (status !== 'tous') users = users.filter(u => u.status === status);
+
+  const all = UsersManager.getAll();
+  document.getElementById('countAdmin').textContent = all.filter(u=>u.role==='admin').length;
+  document.getElementById('countMod').textContent = all.filter(u=>u.role==='moderateur').length;
+  document.getElementById('countAnalyste').textContent = all.filter(u=>u.role==='analyste').length;
+  document.getElementById('countVisiteur').textContent = all.filter(u=>u.role==='visiteur').length;
+  document.getElementById('countActive').textContent = all.filter(u=>u.status==='active').length;
+  document.getElementById('userCount').textContent = `${users.length} utilisateur(s)`;
+
+  // Cartes
+  document.getElementById('usersGrid').innerHTML = users.map(u => `
+    <div class="user-card">
+      <div class="user-avatar-lg" style="background:${roleColors[u.role]||'var(--primary)'}">
+        ${u.avatar || u.name.substring(0,2).toUpperCase()}
+      </div>
+      <h4>${Utils.sanitize(u.name)}</h4>
+      <div class="user-role">${roleIcons[u.role]} ${u.role.charAt(0).toUpperCase()+u.role.slice(1)}</div>
+      <div>${u.status === 'active'
+        ? '<span class="badge badge-success"><span class="status-dot online"></span>Actif</span>'
+        : '<span class="badge badge-dark"><span class="status-dot offline"></span>Inactif</span>'}</div>
+      <div class="user-stats">
+        <div class="user-stat"><div class="stat-v">${u.analyses||0}</div><div class="stat-l">Analyses</div></div>
+        <div class="user-stat"><div class="stat-v">${u.signalements||0}</div><div class="stat-l">Signalements</div></div>
+      </div>
+      <div class="btn-group" style="justify-content:center;margin-top:14px">
+        <button class="btn btn-primary btn-sm" onclick="editUser('${u.id}')">✏️</button>
+        <button class="btn btn-${u.status==='active'?'warning':'success'} btn-sm" onclick="toggleUser('${u.id}')">${u.status==='active'?'⏸️':'▶️'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Table
+  document.getElementById('userTableBody').innerHTML = users.map(u => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:${roleColors[u.role]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${u.avatar||u.name.substring(0,2).toUpperCase()}</div>
+          <div><div style="font-weight:600;font-size:13px">${Utils.sanitize(u.name)}</div><div style="font-size:11px;color:var(--text-muted)">${u.id}</div></div>
+        </div>
+      </td>
+      <td style="font-size:13px">${u.email}</td>
+      <td>${roleIcons[u.role]} <span class="badge badge-primary" style="background:${roleColors[u.role]}1a;color:${roleColors[u.role]}">${u.role}</span></td>
+      <td>${u.status==='active'?'<span class="badge badge-success">✅ Actif</span>':'<span class="badge badge-dark">⏸️ Inactif</span>'}</td>
+      <td style="font-weight:700;font-size:14px">${u.analyses||0}</td>
+      <td style="font-weight:700;font-size:14px">${u.signalements||0}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${u.lastLogin||'Jamais'}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-primary btn-icon btn-sm" onclick="editUser('${u.id}')">✏️</button>
+          <button class="btn btn-${u.status==='active'?'warning':'success'} btn-icon btn-sm" onclick="toggleUser('${u.id}')">${u.status==='active'?'⏸️':'▶️'}</button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterUsers() { loadUsers(); }
+
+function openAddUser() {
+  document.getElementById('userModalTitle').textContent = '➕ Nouvel Utilisateur';
+  document.getElementById('userModalBody').innerHTML = buildUserForm();
+  Modal.open('userModal');
+}
+
+function editUser(id) {
+  const user = UsersManager.getById(id);
+  if (!user) return;
+  document.getElementById('userModalTitle').textContent = '✏️ Modifier Utilisateur';
+  document.getElementById('userModalBody').innerHTML = buildUserForm(user);
+  Modal.open('userModal');
+}
+
+function toggleUser(id) {
+  UsersManager.toggleStatus(id);
+  loadUsers();
+}
+
+function deleteUser(id) {
+  const user = UsersManager.getById(id);
+  if (!user) return;
+  const current = SessionManager.getUser();
+  if (current && current.id === id) { Toast.error('Erreur', 'Vous ne pouvez pas supprimer votre propre compte.'); return; }
+  confirmAction(`Supprimer l'utilisateur "${user.name}" ?`, () => {
+    UsersManager.delete(id);
+    loadUsers();
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyse - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <!-- Hero -->
+    <div class="analyse-hero fade-in">
+      <div class="analyse-hero-icon">🔬</div>
+      <div>
+        <h2>Analyse des Contenus Suspects</h2>
+        <p>Détection intelligente des fake news, informations manipulées et contenus trompeurs en RDC</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:22px;align-items:start">
+      <!-- Zone d'analyse -->
+      <div>
+        <!-- Input card -->
+        <div class="analyse-input-card fade-in">
+          <div style="padding:14px 20px 10px;border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between">
+            <h3 style="font-size:14.5px;font-weight:700">📝 Texte à analyser</h3>
+            <div class="tabs" style="border-bottom:none;margin-bottom:0">
+              <button class="tab-btn active" onclick="switchInputMode('text',this)">Texte</button>
+              <button class="tab-btn" onclick="switchInputMode('url',this)">URL</button>
+              <button class="tab-btn" onclick="switchInputMode('upload',this)">Fichier</button>
+            </div>
+          </div>
+
+          <div id="inputText">
+            <textarea id="analyseText" class="form-control" style="border:none;padding:18px;min-height:180px;font-size:14px;resize:vertical;background:transparent"
+              placeholder="Collez ici le texte de la publication à analyser...
+&#10;Exemples: message WhatsApp, tweet, post Facebook, légende vidéo TikTok..."></textarea>
+          </div>
+
+          <div id="inputUrl" style="display:none;padding:16px">
+            <input type="url" id="analyseUrlInput" class="form-control" placeholder="https://www.exemple.com/article-suspect">
+          </div>
+
+          <div id="inputUpload" style="display:none;padding:16px">
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-icon">📎</div>
+              <h4>Glisser-déposer un fichier</h4>
+              <p>PDF, Word, Image, capture d'écran</p>
+            </div>
+            <div id="uploadPreview"></div>
+          </div>
+
+          <div class="analyse-toolbar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="form-group" style="margin:0;display:flex;align-items:center;gap:8px">
+                <label style="font-size:12.5px;font-weight:600;white-space:nowrap">Réseau:</label>
+                <select class="form-control" id="analyseReseau" style="padding:7px 12px;font-size:13px">
+                  <option value="Inconnu">Non défini</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Twitter/X">Twitter/X</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="Blog/Web">Blog/Web</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;display:flex;align-items:center;gap:8px">
+                <label style="font-size:12.5px;font-weight:600;white-space:nowrap">Source:</label>
+                <input type="text" class="form-control" id="analyseSource" placeholder="URL ou nom de la source" style="padding:7px 12px;font-size:13px;width:180px">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="runAnalyse()">🔍 Analyser</button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="resetAnalyse()">↺ Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exemples rapides -->
+        <div class="card fade-in">
+          <div class="card-header">
+            <h3>⚡ Exemples rapides</h3>
+            <span style="font-size:12px;color:var(--text-muted)">Cliquer pour tester</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+            <div class="archive-card" onclick="loadExample(0)">
+              <span class="archive-icon">🚨</span>
+              <div class="archive-info">
+                <h5>Exemple Critique - Médecine</h5>
+                <p>Message WhatsApp sur médicament miracle</p>
+              </div>
+              <span class="badge badge-danger">Score: 97%</span>
+            </div>
+            <div class="archive-card" onclick="loadExample(1)">
+              <span class="archive-icon">⚠️</span>
+              <div class="archive-info">
+                <h5>Exemple Élevé - Politique</h5>
+                <p>Post Facebook sur élections annulées</p>
+              </div>
+              <span class="badge badge-warning">Score: 78%</span>
+            </div>
+            <div class="archive-card" onclick="loadExample(2)">
+              <span class="archive-icon">✅</span>
+              <div class="archive-info">
+                <h5>Exemple Fiable - Économie</h5>
+                <p>Article Radio Okapi - source officielle</p>
+              </div>
+              <span class="badge badge-success">Score: 15%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Résultats & Historique -->
+      <div>
+        <!-- Zone de résultat -->
+        <div id="analyseResult">
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-body" style="text-align:center;padding:50px 20px">
+              <div style="font-size:60px;margin-bottom:16px;opacity:0.3">🔍</div>
+              <h3 style="font-size:17px;font-weight:600;color:var(--text-muted)">Entrez un texte et cliquez sur Analyser</h3>
+              <p style="font-size:13px;color:var(--text-muted);margin-top:8px">Le système va analyser le contenu et calculer un score de fiabilité</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historique des analyses -->
+        <div class="card fade-in">
+          <div class="card-header">
+            <h3>📋 Historique des analyses</h3>
+            <button class="btn btn-outline-secondary btn-sm" onclick="clearHistory()">🗑️ Effacer</button>
+          </div>
+          <div class="card-body" id="analyseHistory" style="padding:0">
+            <!-- Rempli par JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guide d'utilisation -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>💡 Guide d'analyse - Comment ça fonctionne ?</h3>
+      </div>
+      <div class="card-body">
+        <div class="grid-4">
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:36px;margin-bottom:10px">1️⃣</div>
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:6px">Coller le texte</h4>
+            <p style="font-size:12.5px;color:var(--text-muted)">Copiez-collez la publication suspecte dans la zone de texte</p>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:36px;margin-bottom:10px">2️⃣</div>
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:6px">Définir le réseau</h4>
+            <p style="font-size:12.5px;color:var(--text-muted)">Sélectionnez le réseau social source (WhatsApp, Facebook, etc.)</p>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:36px;margin-bottom:10px">3️⃣</div>
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:6px">Analyser</h4>
+            <p style="font-size:12.5px;color:var(--text-muted)">Cliquez sur "Analyser" - le système calcule le score de risque</p>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:36px;margin-bottom:10px">4️⃣</div>
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:6px">Agir</h4>
+            <p style="font-size:12.5px;color:var(--text-muted)">Signaler, archiver, exporter le rapport ou partager les résultats</p>
+          </div>
+        </div>
+
+        <div style="background:var(--body-bg);border-radius:12px;padding:16px;margin-top:14px">
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px"><span class="badge badge-danger">🔴 Score 75-100%</span><span style="font-size:12.5px;color:var(--text-muted)">= Fake News confirmée</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="badge badge-purple">🟣 Score 55-74%</span><span style="font-size:12.5px;color:var(--text-muted)">= Contenu manipulé</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="badge badge-warning">🟡 Score 35-54%</span><span style="font-size:12.5px;color:var(--text-muted)">= Suspect - Vérifier</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="badge badge-success">🟢 Score 0-34%</span><span style="font-size:12.5px;color:var(--text-muted)">= Probablement fiable</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/analyse.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+const EXEMPLES = [
+  {
+    text: "URGENT ! Un médicament révolutionnaire vient d'arriver à Kinshasa. Il guérit le paludisme, le VIH et le diabète en seulement 24 heures. Prix 2000 FC. Disponible au Marché Central stand 45. Partagez massivement avec vos proches ! Sources sûres confirment l'efficacité à 100%. Propagez l'info pour sauver des vies !!",
+    reseau: 'WhatsApp',
+    source: 'whatsapp'
+  },
+  {
+    text: "BREAKING : La Cour Constitutionnelle vient d'annuler les élections présidentielles prévues en 2028. Cette décision surprise fait suite à une réunion secrète tenue hier soir. Selon notre source exclusive au Palais de la Nation, le Président aurait signé un décret secret. Les partis d'opposition appellent à manifester immédiatement !",
+    reseau: 'Facebook',
+    source: 'facebook.com/congoinfo'
+  },
+  {
+    text: "Les experts géologiques ont confirmé la découverte d'un important gisement minier dans la région du Katanga. Des études préliminaires sont en cours pour évaluer le potentiel économique de cette découverte. Selon le communiqué officiel publié par le Ministère des Mines, cette découverte pourrait contribuer significativement à l'économie nationale.",
+    reseau: 'Blog/Web',
+    source: 'radiookapi.net'
+  }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('analyse.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Analyse des Contenus', 'analyse.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  FileUploader.init('uploadZone', 'uploadPreview', '.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp');
+  loadAnalyseHistory();
+  NotificationsSystem.start(40000);
+});
+
+function switchInputMode(mode, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('inputText').style.display = mode === 'text' ? 'block' : 'none';
+  document.getElementById('inputUrl').style.display = mode === 'url' ? 'block' : 'none';
+  document.getElementById('inputUpload').style.display = mode === 'upload' ? 'block' : 'none';
+
+  if (mode === 'url') {
+    const urlInput = document.getElementById('analyseUrlInput');
+    urlInput.addEventListener('change', () => {
+      document.getElementById('analyseSource').value = urlInput.value;
+    });
+  }
+}
+
+function loadExample(idx) {
+  const ex = EXEMPLES[idx];
+  document.getElementById('analyseText').value = ex.text;
+  document.getElementById('analyseReseau').value = ex.reseau;
+  document.getElementById('analyseSource').value = ex.source;
+  Toast.info('Exemple chargé', 'Cliquez sur "Analyser" pour voir le résultat.');
+}
+
+function loadAnalyseHistory() {
+  const history = JSON.parse(localStorage.getItem('fg_analyse_history') || '[]');
+  const container = document.getElementById('analyseHistory');
+  if (!history.length) {
+    container.innerHTML = '<div class="empty-state" style="padding:30px 20px"><div class="empty-icon" style="font-size:32px">📋</div><p>Aucune analyse effectuée</p></div>';
+    return;
+  }
+  container.innerHTML = history.slice(0, 5).map(h => `
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:${h.score>=70?'rgba(211,47,47,0.1)':h.score>=40?'rgba(255,171,0,0.1)':'rgba(0,200,83,0.1)'}">
+        ${h.score>=70?'🚫':h.score>=40?'⚠️':'✅'}
+      </div>
+      <div class="notif-content">
+        <h5>${h.text}</h5>
+        <p>${h.reseau} • ${h.categorie.toUpperCase()} • Score: ${h.score}%</p>
+        <div class="notif-time">${h.date}</div>
+      </div>
+      ${Utils.getStatusBadge(h.categorie)}
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  confirmAction('Effacer tout l\'historique des analyses ?', () => {
+    localStorage.removeItem('fg_analyse_history');
+    loadAnalyseHistory();
+    Toast.success('Historique effacé', 'L\'historique a été supprimé.');
+  });
+}
+</script>
+</body>
+</html>

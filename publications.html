@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publications - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>📰 Gestion des Publications</h1>
+        <p>Gérez et analysez toutes les publications suspectes des réseaux sociaux en RDC</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Publications</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportPublicationsPDF()">📄 Export PDF</button>
+        <button class="btn btn-success btn-sm" onclick="ExportManager.exportPublicationsExcel()">📊 Export Excel</button>
+        <button class="btn btn-info btn-sm" onclick="ExportManager.exportPublicationsCSV()">📋 Export CSV</button>
+        <button class="btn btn-primary" onclick="openAddModal()">➕ Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="stats-grid fade-in" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="stat-card" style="--stat-color:var(--danger);--stat-bg:rgba(211,47,47,0.1)">
+        <div class="stat-icon" style="font-size:18px">🚫</div>
+        <div class="stat-info"><h3 id="countFaux">0</h3><p>Faux</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--warning);--stat-bg:rgba(255,171,0,0.1)">
+        <div class="stat-icon" style="font-size:18px">⚠️</div>
+        <div class="stat-info"><h3 id="countSuspect">0</h3><p>Suspect</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--purple);--stat-bg:rgba(123,31,162,0.1)">
+        <div class="stat-icon" style="font-size:18px">🔄</div>
+        <div class="stat-info"><h3 id="countManipule">0</h3><p>Manipulé</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--success);--stat-bg:rgba(0,200,83,0.1)">
+        <div class="stat-icon" style="font-size:18px">✅</div>
+        <div class="stat-info"><h3 id="countFiable">0</h3><p>Fiable</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--primary);--stat-bg:rgba(26,35,126,0.1)">
+        <div class="stat-icon" style="font-size:18px">📊</div>
+        <div class="stat-info"><h3 id="countTotal">0</h3><p>Total</p></div>
+      </div>
+    </div>
+
+    <!-- Filtres & Recherche -->
+    <div class="card fade-in" style="margin-bottom:20px">
+      <div class="card-body" style="padding:16px 22px">
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <span class="si">🔍</span>
+            <input type="text" id="searchInput" placeholder="Rechercher par titre, auteur, contenu, province..." oninput="filterPublications()">
+          </div>
+          <select class="form-control" id="filterReseau" style="width:auto" onchange="filterPublications()">
+            <option value="tous">Tous les réseaux</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Twitter/X">Twitter/X</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Blog/Web">Blog/Web</option>
+          </select>
+          <select class="form-control" id="filterStatut" style="width:auto" onchange="filterPublications()">
+            <option value="tous">Tous statuts</option>
+            <option value="faux">Faux</option>
+            <option value="suspect">Suspect</option>
+            <option value="manipulé">Manipulé</option>
+            <option value="fiable">Fiable</option>
+          </select>
+          <select class="form-control" id="filterRisque" style="width:auto" onchange="filterPublications()">
+            <option value="tous">Tous risques</option>
+            <option value="critique">Critique</option>
+            <option value="élevé">Élevé</option>
+            <option value="moyen">Moyen</option>
+            <option value="faible">Faible</option>
+          </select>
+          <select class="form-control" id="filterProvince" style="width:auto" onchange="filterPublications()">
+            <option value="toutes">Toutes provinces</option>
+            <option value="Kinshasa">Kinshasa</option>
+            <option value="Nord-Kivu">Nord-Kivu</option>
+            <option value="Katanga">Katanga</option>
+            <option value="Kasaï">Kasaï</option>
+            <option value="Sud-Kivu">Sud-Kivu</option>
+          </select>
+          <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">✕ Effacer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>📋 Liste des Publications</h3>
+        <span class="badge badge-primary" id="resultCount">0 résultats</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrapper">
+          <table id="pubTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Auteur</th>
+                <th>Réseau</th>
+                <th>Province</th>
+                <th>Risque</th>
+                <th>Statut</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pubTableBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <span id="paginationInfo" style="font-size:12.5px;color:var(--text-muted)"></span>
+          <div id="paginationControls"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajout/Modification -->
+<div class="modal-overlay" id="pubModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="modalTitle">➕ Nouvelle Publication</h3>
+      <button class="modal-close" onclick="Modal.close('pubModal')">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Modal Détails -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3>🔍 Détails de la Publication</h3>
+      <button class="modal-close" onclick="Modal.close('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+let currentPage = 1, currentData = [];
+const PER_PAGE = 8;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('publications.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Publications', 'publications.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadPublications();
+  NotificationsSystem.start(35000);
+});
+
+function loadPublications(page = 1) {
+  currentPage = page;
+  const query = document.getElementById('searchInput').value;
+  const filters = {
+    reseau: document.getElementById('filterReseau').value,
+    statut: document.getElementById('filterStatut').value,
+    risque: document.getElementById('filterRisque').value,
+    province: document.getElementById('filterProvince').value
+  };
+  currentData = PublicationsManager.search(query, filters);
+
+  // Stats
+  const all = PublicationsManager.getAll();
+  document.getElementById('countFaux').textContent = all.filter(p=>p.statut==='faux').length;
+  document.getElementById('countSuspect').textContent = all.filter(p=>p.statut==='suspect').length;
+  document.getElementById('countManipule').textContent = all.filter(p=>p.statut==='manipulé').length;
+  document.getElementById('countFiable').textContent = all.filter(p=>p.statut==='fiable').length;
+  document.getElementById('countTotal').textContent = all.length;
+  document.getElementById('resultCount').textContent = `${currentData.length} résultat(s)`;
+
+  const start = (currentPage-1)*PER_PAGE;
+  const pageData = currentData.slice(start, start+PER_PAGE);
+
+  if (!pageData.length) {
+    document.getElementById('pubTableBody').innerHTML = `
+      <tr><td colspan="10">
+        <div class="empty-state"><div class="empty-icon">📭</div><h3>Aucune publication trouvée</h3><p>Essayez de modifier vos filtres</p></div>
+      </td></tr>`;
+    document.getElementById('paginationInfo').textContent = '';
+    document.getElementById('paginationControls').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('pubTableBody').innerHTML = pageData.map(p => `
+    <tr>
+      <td><code style="font-size:11px;background:var(--body-bg);padding:2px 6px;border-radius:4px">${p.id}</code></td>
+      <td style="max-width:200px">
+        <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${Utils.sanitize(p.titre)}">${Utils.sanitize(p.titre?.substring(0,40))}...</div>
+        <div style="font-size:11px;color:var(--text-muted)">${p.date || ''}</div>
+      </td>
+      <td style="font-size:12.5px">${Utils.sanitize(p.auteur || '-')}</td>
+      <td>${Utils.getNetworkIcon(p.reseau)} <span style="font-size:12.5px">${p.reseau}</span></td>
+      <td style="font-size:12.5px">${p.province || '-'}</td>
+      <td>${Utils.getRiskBadge(p.risque)}</td>
+      <td>${Utils.getStatusBadge(p.statut)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="progress" style="width:50px"><div class="progress-bar ${(p.score||0)>=70?'danger':(p.score||0)>=40?'warning':'success'}" style="width:${p.score||0}%"></div></div>
+          <span style="font-size:12px;font-weight:700">${p.score||0}%</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text-muted)">${p.date || '-'}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-info btn-icon btn-sm" onclick="viewPublication('${p.id}')" data-tooltip="Voir détails">👁️</button>
+          <button class="btn btn-primary btn-icon btn-sm" onclick="editPublication('${p.id}')" data-tooltip="Modifier">✏️</button>
+          <button class="btn btn-warning btn-icon btn-sm" onclick="archivePublication('${p.id}')" data-tooltip="Archiver">📁</button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="deletePublication('${p.id}')" data-tooltip="Supprimer">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  const totalPages = Math.ceil(currentData.length / PER_PAGE);
+  document.getElementById('paginationInfo').textContent = `Affichage ${start+1}-${Math.min(start+PER_PAGE, currentData.length)} sur ${currentData.length}`;
+
+  let pagHtml = '';
+  if (totalPages > 1) {
+    pagHtml += `<div class="pagination">`;
+    pagHtml += `<button class="page-btn" ${currentPage===1?'disabled':''} onclick="loadPublications(${currentPage-1})">‹</button>`;
+    for (let i=1; i<=totalPages; i++) {
+      if (i===1||i===totalPages||Math.abs(i-currentPage)<=1)
+        pagHtml += `<button class="page-btn ${i===currentPage?'active':''}" onclick="loadPublications(${i})">${i}</button>`;
+      else if (Math.abs(i-currentPage)===2) pagHtml += '<span style="padding:0 4px;color:var(--text-muted)">...</span>';
+    }
+    pagHtml += `<button class="page-btn" ${currentPage===totalPages?'disabled':''} onclick="loadPublications(${currentPage+1})">›</button>`;
+    pagHtml += '</div>';
+  }
+  document.getElementById('paginationControls').innerHTML = pagHtml;
+}
+
+function filterPublications() { loadPublications(1); }
+function resetFilters() {
+  ['searchInput','filterReseau','filterStatut','filterRisque','filterProvince'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = el.tagName === 'SELECT' ? el.options[0].value : '';
+  });
+  loadPublications(1);
+}
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = '➕ Nouvelle Publication';
+  document.getElementById('modalBody').innerHTML = buildPublicationForm();
+  Modal.open('pubModal');
+}
+
+function editPublication(id) {
+  const pub = PublicationsManager.getById(id);
+  if (!pub) return;
+  document.getElementById('modalTitle').textContent = '✏️ Modifier la Publication';
+  document.getElementById('modalBody').innerHTML = buildPublicationForm(pub);
+  Modal.open('pubModal');
+}
+
+function viewPublication(id) {
+  const p = PublicationsManager.getById(id);
+  if (!p) return;
+  document.getElementById('detailBody').innerHTML = `
+    <div style="margin-bottom:16px;padding:16px;background:var(--body-bg);border-radius:12px;border-left:4px solid ${Utils.getRiskColor(p.risque)}">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">${Utils.sanitize(p.titre)}</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${Utils.getStatusBadge(p.statut)} ${Utils.getRiskBadge(p.risque)}
+        <span class="badge badge-info">${Utils.getNetworkIcon(p.reseau)} ${p.reseau}</span>
+        <span class="badge badge-dark">📍 ${p.province}</span>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div><strong>Auteur:</strong> <span style="color:var(--text-muted)">${Utils.sanitize(p.auteur||'-')}</span></div>
+      <div><strong>Source:</strong> <span style="color:var(--text-muted)">${Utils.sanitize(p.source||'-')}</span></div>
+      <div><strong>Date:</strong> <span style="color:var(--text-muted)">${p.date||'-'}</span></div>
+      <div><strong>Score:</strong> <span style="font-weight:800;color:${Utils.getRiskColor(p.risque)}">${p.score||0}%</span></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <strong>Contenu:</strong>
+      <div style="margin-top:8px;padding:14px;background:var(--body-bg);border-radius:8px;font-size:13.5px;line-height:1.7;color:var(--text-dark)">${Utils.sanitize(p.contenu||'-')}</div>
+    </div>
+    ${p.mots_suspects ? `<div><strong>Mots suspects détectés:</strong><div class="keyword-list" style="margin-top:8px">${p.mots_suspects.map(m=>`<span class="keyword-tag">${m}</span>`).join('')}</div></div>` : ''}
+    <div class="modal-footer" style="padding:16px 0 0">
+      <button class="btn btn-primary btn-sm" onclick="editPublication('${p.id}');Modal.close('detailModal')">✏️ Modifier</button>
+      <button class="btn btn-warning btn-sm" onclick="archivePublication('${p.id}');Modal.close('detailModal')">📁 Archiver</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="Modal.close('detailModal')">Fermer</button>
+    </div>
+  `;
+  Modal.open('detailModal');
+}
+
+function deletePublication(id) {
+  confirmAction('Êtes-vous sûr de vouloir supprimer cette publication ? Cette action est irréversible.', () => {
+    PublicationsManager.delete(id);
+    loadPublications(currentPage);
+  });
+}
+
+function archivePublication(id) {
+  confirmAction('Archiver cette publication ?', () => {
+    PublicationsManager.archive(id);
+    loadPublications(currentPage);
+  });
+}
+</script>
+</body>
+</html>

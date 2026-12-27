@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <!-- Welcome Banner -->
+    <div class="dashboard-welcome fade-in">
+      <div class="welcome-badge">🛡️ Système de surveillance actif</div>
+      <h2 id="welcomeMsg">Bonjour, Administrateur !</h2>
+      <p>Tableau de bord - Plateforme de détection des fausses informations en RDC</p>
+      <div class="welcome-stats">
+        <div class="ws-item"><div class="ws-num" data-count="837">0</div><div class="ws-label">Fake News détectées</div></div>
+        <div class="ws-item"><div class="ws-num" data-count="1045">0</div><div class="ws-label">Publications analysées</div></div>
+        <div class="ws-item"><div class="ws-num" data-count="312">0</div><div class="ws-label">Signalements reçus</div></div>
+        <div class="ws-item"><div class="ws-num" data-count="26">0</div><div class="ws-label">Provinces surveillées</div></div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card fade-in" style="--stat-color:var(--danger);--stat-bg:rgba(211,47,47,0.1)">
+        <div class="stat-icon">🚫</div>
+        <div class="stat-info">
+          <h3 data-count="837">0</h3>
+          <p>Fake News détectées</p>
+          <div class="trend up">↑ +27% ce mois</div>
+        </div>
+      </div>
+      <div class="stat-card fade-in" style="--stat-color:var(--primary);--stat-bg:rgba(26,35,126,0.1)">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-info">
+          <h3 data-count="1045">0</h3>
+          <p>Publications analysées</p>
+          <div class="trend up">↑ +18% ce mois</div>
+        </div>
+      </div>
+      <div class="stat-card fade-in" style="--stat-color:var(--warning);--stat-bg:rgba(255,171,0,0.1)">
+        <div class="stat-icon">📢</div>
+        <div class="stat-info">
+          <h3 data-count="312">0</h3>
+          <p>Signalements reçus</p>
+          <div class="trend up">↑ +22% ce mois</div>
+        </div>
+      </div>
+      <div class="stat-card fade-in" style="--stat-color:var(--success);--stat-bg:rgba(0,200,83,0.1)">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <h3 data-count="5">0</h3>
+          <p>Utilisateurs actifs</p>
+          <div class="trend up">↑ +2 ce mois</div>
+        </div>
+      </div>
+      <div class="stat-card fade-in" style="--stat-color:var(--info);--stat-bg:rgba(2,136,209,0.1)">
+        <div class="stat-icon">📱</div>
+        <div class="stat-info">
+          <h3 data-count="6">0</h3>
+          <p>Réseaux surveillés</p>
+          <div class="trend up">↑ stable</div>
+        </div>
+      </div>
+      <div class="stat-card fade-in" style="--stat-color:var(--secondary);--stat-bg:rgba(229,57,53,0.1)">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-info">
+          <h3 data-count="23">0</h3>
+          <p>Alertes critiques</p>
+          <div class="trend down">↑ +8% ce mois</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertes critiques -->
+    <div class="card fade-in" style="margin-bottom:22px">
+      <div class="card-header">
+        <h3>🚨 Alertes Critiques Récentes</h3>
+        <a href="signalements.html" class="btn btn-secondary btn-sm">Voir tous</a>
+      </div>
+      <div class="card-body" style="padding:14px 22px">
+        <div class="alert-card critical">
+          <span class="alert-icon">🚨</span>
+          <div class="alert-info">
+            <h5>CRITIQUE - Ebola à Goma (WhatsApp)</h5>
+            <p>Score 98% - Confirmation fausse information sur la propagation d'Ebola</p>
+          </div>
+          <div class="alert-action">
+            <button class="btn btn-danger btn-sm" onclick="window.location.href='publications.html'">Voir</button>
+          </div>
+        </div>
+        <div class="alert-card urgent">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-info">
+            <h5>URGENT - Rumeur coupure internet nationale</h5>
+            <p>Signalement récent - Kinshasa - En cours de vérification</p>
+          </div>
+          <div class="alert-action">
+            <button class="btn btn-warning btn-sm" onclick="window.location.href='signalements.html'">Traiter</button>
+          </div>
+        </div>
+        <div class="alert-card critical">
+          <span class="alert-icon">🔴</span>
+          <div class="alert-info">
+            <h5>FAUX - Distribution 500$ par citoyen (Facebook)</h5>
+            <p>Score 94% - Publication virale confirmée comme fake news</p>
+          </div>
+          <div class="alert-action">
+            <button class="btn btn-secondary btn-sm" onclick="window.location.href='publications.html'">Détails</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques Ligne 1 -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Évolution mensuelle</h3>
+          <select class="form-control" style="width:auto;padding:5px 10px;font-size:12px" onchange="updatePeriod(this.value)">
+            <option>7 derniers mois</option>
+            <option>12 derniers mois</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📱 Répartition par réseau social</h3>
+          <span class="badge badge-info">Total: 1045</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="socialChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques Ligne 2 -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Classification des contenus</h3>
+          <span class="badge badge-danger">837 cas</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:240px">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🗺️ Répartition par province</h3>
+          <a href="statistiques.html" class="btn btn-outline btn-sm">Carte complète</a>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:240px">
+            <canvas id="provinceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Réseaux sociaux détaillés -->
+    <div class="card fade-in" style="margin-bottom:22px">
+      <div class="card-header">
+        <h3>📱 Surveillance des Réseaux Sociaux</h3>
+        <span class="badge badge-primary">6 réseaux actifs</span>
+      </div>
+      <div class="card-body">
+        <div class="grid-auto">
+          <div class="social-card">
+            <div class="social-icon facebook">f</div>
+            <div class="social-info"><h5>Facebook</h5><p>Publications analysées</p></div>
+            <div class="social-count"><div class="count">312</div><div class="pct">↑ +12%</div></div>
+          </div>
+          <div class="social-card">
+            <div class="social-icon whatsapp">W</div>
+            <div class="social-info"><h5>WhatsApp</h5><p>Messages signalés</p></div>
+            <div class="social-count"><div class="count">267</div><div class="pct">↑ +28%</div></div>
+          </div>
+          <div class="social-card">
+            <div class="social-icon twitter">X</div>
+            <div class="social-info"><h5>Twitter/X</h5><p>Tweets analysés</p></div>
+            <div class="social-count"><div class="count">189</div><div class="pct">↑ +9%</div></div>
+          </div>
+          <div class="social-card">
+            <div class="social-icon tiktok">T</div>
+            <div class="social-info"><h5>TikTok</h5><p>Vidéos analysées</p></div>
+            <div class="social-count"><div class="count">145</div><div class="pct">↑ +45%</div></div>
+          </div>
+          <div class="social-card">
+            <div class="social-icon youtube">▶</div>
+            <div class="social-info"><h5>YouTube</h5><p>Vidéos vérifiées</p></div>
+            <div class="social-count"><div class="count">78</div><div class="pct">↑ +5%</div></div>
+          </div>
+          <div class="social-card">
+            <div class="social-icon blog">B</div>
+            <div class="social-info"><h5>Blog/Web</h5><p>Articles analysés</p></div>
+            <div class="social-count"><div class="count">54</div><div class="pct">→ stable</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableaux récents & activité -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <!-- Dernières publications -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📰 Dernières Publications Analysées</h3>
+          <a href="publications.html" class="btn btn-outline btn-sm">Voir tout</a>
+        </div>
+        <div class="card-body" id="recentPublications" style="padding:14px 22px">
+          <!-- Rempli par JS -->
+        </div>
+      </div>
+
+      <!-- Activité récente -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🕐 Activité Récente</h3>
+          <button class="btn btn-outline-secondary btn-sm" onclick="refreshActivity()">↻ Actualiser</button>
+        </div>
+        <div class="card-body" id="activityFeed" style="padding:14px 22px">
+          <!-- Rempli par JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Provinces critiques -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>🗺️ Provinces Critiques - RDC</h3>
+        <a href="statistiques.html" class="btn btn-primary btn-sm">Statistiques complètes</a>
+      </div>
+      <div class="card-body">
+        <div class="map-province">
+          <div class="province-item high"><div class="prov-name">Kinshasa</div><div class="prov-count">285</div><div class="prov-label">fake news</div></div>
+          <div class="province-item high"><div class="prov-name">Nord-Kivu</div><div class="prov-count">167</div><div class="prov-label">fake news</div></div>
+          <div class="province-item medium"><div class="prov-name">Katanga</div><div class="prov-count">134</div><div class="prov-label">fake news</div></div>
+          <div class="province-item medium"><div class="prov-name">Kasaï</div><div class="prov-count">98</div><div class="prov-label">fake news</div></div>
+          <div class="province-item medium"><div class="prov-name">Sud-Kivu</div><div class="prov-count">87</div><div class="prov-label">fake news</div></div>
+          <div class="province-item low"><div class="prov-name">Maniema</div><div class="prov-count">45</div><div class="prov-label">fake news</div></div>
+          <div class="province-item low"><div class="prov-name">Équateur</div><div class="prov-count">38</div><div class="prov-label">fake news</div></div>
+          <div class="province-item low"><div class="prov-name">Ituri</div><div class="prov-count">32</div><div class="prov-label">fake news</div></div>
+          <div class="province-item low"><div class="prov-name">Tshopo</div><div class="prov-count">28</div><div class="prov-label">fake news</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- .page-content -->
+</div><!-- .main-content -->
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  const user = SessionManager.getUser();
+
+  // Injecter sidebar & navbar
+  document.getElementById('sidebar').innerHTML = buildSidebar('dashboard.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Tableau de Bord', 'dashboard.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+
+  // Message de bienvenue
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+  document.getElementById('welcomeMsg').textContent = `${greeting}, ${user.name} !`;
+
+  // Initialiser charts
+  setTimeout(() => {
+    createMonthlyChart('monthlyChart');
+    createSocialChart('socialChart');
+    createStatusChart('statusChart');
+    createProvinceChart('provinceChart');
+  }, 200);
+
+  // Publications récentes
+  loadRecentPublications();
+  loadActivityFeed();
+
+  // Notifications auto
+  NotificationsSystem.start(25000);
+});
+
+function loadRecentPublications() {
+  const pubs = db.getCollection('publications').slice(0, 5);
+  const html = pubs.map(p => `
+    <div class="recent-item">
+      <div class="recent-avatar" style="background:${p.risque==='critique'?'rgba(211,47,47,0.12)':p.risque==='élevé'?'rgba(255,171,0,0.12)':'rgba(0,200,83,0.12)'}">
+        ${Utils.getNetworkIcon(p.reseau)}
+      </div>
+      <div class="recent-info">
+        <h5>${p.titre.substring(0,45)}...</h5>
+        <p>${p.auteur} • ${p.reseau}</p>
+      </div>
+      <div class="recent-meta">
+        ${Utils.getStatusBadge(p.statut)}
+        <div class="time">${p.date}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('recentPublications').innerHTML = html;
+}
+
+function loadActivityFeed() {
+  const activities = [
+    { dot: '#d32f2f', title: '🚨 Fake news détectée', desc: 'Publication WhatsApp - Score 98% - Kinshasa', time: 'Il y a 5 min' },
+    { dot: '#ff6f00', title: '📢 Nouveau signalement', desc: 'Signalement urgent: rumeur coupure internet', time: 'Il y a 12 min' },
+    { dot: '#1a237e', title: '🔍 Analyse terminée', desc: 'Publication Facebook: classée FAUX (94%)', time: 'Il y a 25 min' },
+    { dot: '#00c853', title: '✅ Publication vérifiée', desc: 'Radio Okapi - Classée FIABLE', time: 'Il y a 1h' },
+    { dot: '#7b1fa2', title: '📊 Rapport généré', desc: 'Rapport mensuel Janvier 2026 disponible', time: 'Il y a 2h' }
+  ];
+
+  document.getElementById('activityFeed').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.dot}"></div>
+      <div class="activity-content">
+        <h5>${a.title}</h5>
+        <p>${a.desc}</p>
+      </div>
+      <div class="activity-time">${a.time}</div>
+    </div>
+  `).join('');
+}
+
+function refreshActivity() {
+  Toast.info('Actualisation', 'Flux d\'activité mis à jour.');
+  loadActivityFeed();
+}
+</script>
+</body>
+</html>

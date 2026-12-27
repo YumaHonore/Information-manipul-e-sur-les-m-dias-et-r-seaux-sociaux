@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signalements - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>📢 Gestion des Signalements</h1>
+        <p>Traitez les signalements de fausses informations reçus des citoyens et partenaires en RDC</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Signalements</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportSignalementsPDF()">📄 Export PDF</button>
+        <button class="btn btn-success btn-sm" onclick="ExportManager.exportSignalementsCSV()">📋 Export CSV</button>
+        <button class="btn btn-primary" onclick="openAddSignalement()">➕ Nouveau Signalement</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid fade-in" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="stat-card" style="--stat-color:var(--danger);--stat-bg:rgba(211,47,47,0.1)">
+        <div class="stat-icon" style="font-size:18px">🚨</div>
+        <div class="stat-info"><h3 id="countUrgent">0</h3><p>Urgents</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--warning);--stat-bg:rgba(255,171,0,0.1)">
+        <div class="stat-icon" style="font-size:18px">🔍</div>
+        <div class="stat-info"><h3 id="countEnCours">0</h3><p>En cours</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--success);--stat-bg:rgba(0,200,83,0.1)">
+        <div class="stat-icon" style="font-size:18px">✅</div>
+        <div class="stat-info"><h3 id="countVerifie">0</h3><p>Vérifiés</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--info);--stat-bg:rgba(2,136,209,0.1)">
+        <div class="stat-icon" style="font-size:18px">✔️</div>
+        <div class="stat-info"><h3 id="countConfirme">0</h3><p>Confirmés faux</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--primary);--stat-bg:rgba(26,35,126,0.1)">
+        <div class="stat-icon" style="font-size:18px">📁</div>
+        <div class="stat-info"><h3 id="countArchive">0</h3><p>Archivés</p></div>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card fade-in" style="margin-bottom:20px">
+      <div class="card-body" style="padding:14px 22px">
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <span class="si">🔍</span>
+            <input type="text" id="searchSig" placeholder="Rechercher par titre, signalant, province..." oninput="filterSignalements()">
+          </div>
+          <select class="form-control" id="filterSigStatut" style="width:auto" onchange="filterSignalements()">
+            <option value="tous">Tous statuts</option>
+            <option value="en_cours">En cours</option>
+            <option value="verifie">Vérifié</option>
+            <option value="confirme_faux">Confirmé faux</option>
+            <option value="archive">Archivé</option>
+          </select>
+          <select class="form-control" id="filterSigPriorite" style="width:auto" onchange="filterSignalements()">
+            <option value="toutes">Toutes priorités</option>
+            <option value="critique">Critique</option>
+            <option value="urgent">Urgent</option>
+            <option value="élevé">Élevé</option>
+            <option value="moyen">Moyen</option>
+            <option value="faible">Faible</option>
+          </select>
+          <select class="form-control" id="filterSigReseau" style="width:auto" onchange="filterSignalements()">
+            <option value="tous">Tous réseaux</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Twitter/X">Twitter/X</option>
+            <option value="TikTok">TikTok</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cartes Kanban -->
+    <div class="grid-auto fade-in" id="sigKanban"></div>
+
+    <!-- Table -->
+    <div class="card fade-in" style="margin-top:20px">
+      <div class="card-header">
+        <h3>📋 Tous les Signalements</h3>
+        <span class="badge badge-primary" id="sigCount">0 résultat(s)</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Signalé par</th>
+                <th>Réseau</th>
+                <th>Province</th>
+                <th>Priorité</th>
+                <th>Statut</th>
+                <th>Assigné à</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sigTableBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:14px 22px" id="sigPagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="sigModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="sigModalTitle">📢 Nouveau Signalement</h3>
+      <button class="modal-close" onclick="Modal.close('sigModal')">✕</button>
+    </div>
+    <div class="modal-body" id="sigModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sigDetailModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>📢 Détails du Signalement</h3>
+      <button class="modal-close" onclick="Modal.close('sigDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="sigDetailBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+let sigPage = 1, sigData = [];
+const SIG_PER_PAGE = 8;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('signalements.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Signalements', 'signalements.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadSignalements();
+
+  // Pré-remplir si vient de l'analyse
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('from') === 'analyse') {
+    setTimeout(() => openAddSignalement(), 500);
+  }
+  NotificationsSystem.start(35000);
+});
+
+function loadSignalements(page = 1) {
+  sigPage = page;
+  const query = document.getElementById('searchSig').value;
+  const filters = {
+    statut: document.getElementById('filterSigStatut').value,
+    priorite: document.getElementById('filterSigPriorite').value,
+    reseau: document.getElementById('filterSigReseau').value
+  };
+  sigData = SignalementsManager.search(query, filters);
+
+  const all = SignalementsManager.getAll();
+  document.getElementById('countUrgent').textContent = all.filter(s=>s.priorite==='urgent'||s.priorite==='critique').length;
+  document.getElementById('countEnCours').textContent = all.filter(s=>s.statut==='en_cours').length;
+  document.getElementById('countVerifie').textContent = all.filter(s=>s.statut==='verifie').length;
+  document.getElementById('countConfirme').textContent = all.filter(s=>s.statut==='confirme_faux').length;
+  document.getElementById('countArchive').textContent = all.filter(s=>s.statut==='archive').length;
+  document.getElementById('sigCount').textContent = `${sigData.length} résultat(s)`;
+
+  // Kanban
+  const urgent = sigData.filter(s => s.priorite === 'urgent' || s.priorite === 'critique').slice(0, 3);
+  document.getElementById('sigKanban').innerHTML = urgent.map(s => `
+    <div class="card" style="border-left:4px solid var(--danger);cursor:pointer" onclick="viewSignalement('${s.id}')">
+      <div class="card-body" style="padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          ${Utils.getStatusBadge(s.priorite)}
+          <span style="font-size:11px;color:var(--text-muted)">${s.dateSignalement}</span>
+        </div>
+        <h5 style="font-size:13.5px;font-weight:700;margin-bottom:5px">${Utils.sanitize(s.titre)}</h5>
+        <p style="font-size:12px;color:var(--text-muted)">${Utils.sanitize(s.description?.substring(0,80))}...</p>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <span class="chip">${Utils.getNetworkIcon(s.reseau)} ${s.reseau}</span>
+          <span class="chip">📍 ${s.province}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Table
+  const start = (sigPage-1)*SIG_PER_PAGE;
+  const pageData = sigData.slice(start, start+SIG_PER_PAGE);
+
+  document.getElementById('sigTableBody').innerHTML = pageData.length
+    ? pageData.map(s => `
+      <tr>
+        <td><code style="font-size:11px;background:var(--body-bg);padding:2px 6px;border-radius:4px">${s.id}</code></td>
+        <td style="max-width:180px">
+          <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${Utils.sanitize(s.titre?.substring(0,40))}...</div>
+        </td>
+        <td style="font-size:12.5px">${Utils.sanitize(s.signalePar||'-')}</td>
+        <td>${Utils.getNetworkIcon(s.reseau)} <span style="font-size:12.5px">${s.reseau}</span></td>
+        <td style="font-size:12.5px">${s.province||'-'}</td>
+        <td>${Utils.getStatusBadge(s.priorite)}</td>
+        <td>${Utils.getStatusBadge(s.statut)}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${s.assigneA||'-'}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${s.dateSignalement||'-'}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-info btn-icon btn-sm" onclick="viewSignalement('${s.id}')">👁️</button>
+            <button class="btn btn-primary btn-icon btn-sm" onclick="editSignalement('${s.id}')">✏️</button>
+            <button class="btn btn-success btn-icon btn-sm" onclick="changeStatus('${s.id}','confirme_faux')" data-tooltip="Confirmer faux">✔️</button>
+            <button class="btn btn-warning btn-icon btn-sm" onclick="archiveSig('${s.id}')">📁</button>
+            <button class="btn btn-danger btn-icon btn-sm" onclick="deleteSig('${s.id}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📭</div><h3>Aucun signalement trouvé</h3></div></td></tr>`;
+
+  document.getElementById('sigPagination').innerHTML = '';
+}
+
+function filterSignalements() { loadSignalements(1); }
+
+function openAddSignalement() {
+  document.getElementById('sigModalTitle').textContent = '📢 Nouveau Signalement';
+  document.getElementById('sigModalBody').innerHTML = buildSignalementForm();
+  Modal.open('sigModal');
+}
+
+function editSignalement(id) {
+  const sig = SignalementsManager.getById(id);
+  if (!sig) return;
+  document.getElementById('sigModalTitle').textContent = '✏️ Modifier le Signalement';
+  document.getElementById('sigModalBody').innerHTML = buildSignalementForm(sig);
+  Modal.open('sigModal');
+}
+
+function viewSignalement(id) {
+  const s = SignalementsManager.getById(id);
+  if (!s) return;
+  document.getElementById('sigDetailBody').innerHTML = `
+    <div style="padding:14px;background:var(--body-bg);border-radius:12px;margin-bottom:16px;border-left:4px solid ${s.priorite==='critique'||s.priorite==='urgent'?'var(--danger)':'var(--warning)'}">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:10px">${Utils.sanitize(s.titre)}</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${Utils.getStatusBadge(s.priorite)} ${Utils.getStatusBadge(s.statut)}</div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div><strong>ID:</strong> <code>${s.id}</code></div>
+      <div><strong>Signalé par:</strong> ${Utils.sanitize(s.signalePar||'-')}</div>
+      <div><strong>Contact:</strong> ${Utils.sanitize(s.contact||'-')}</div>
+      <div><strong>Réseau:</strong> ${Utils.getNetworkIcon(s.reseau)} ${s.reseau}</div>
+      <div><strong>Province:</strong> 📍 ${s.province||'-'}</div>
+      <div><strong>Date:</strong> ${s.dateSignalement||'-'}</div>
+      <div><strong>Assigné à:</strong> ${s.assigneA||'-'}</div>
+    </div>
+    <div style="margin-bottom:16px">
+      <strong>Description:</strong>
+      <div style="margin-top:8px;padding:14px;background:var(--body-bg);border-radius:8px;font-size:13.5px;line-height:1.7">${Utils.sanitize(s.description||'-')}</div>
+    </div>
+    <div class="modal-footer" style="padding:12px 0 0">
+      <button class="btn btn-success btn-sm" onclick="changeStatus('${s.id}','confirme_faux');Modal.close('sigDetailModal')">✔️ Confirmer Faux</button>
+      <button class="btn btn-warning btn-sm" onclick="archiveSig('${s.id}');Modal.close('sigDetailModal')">📁 Archiver</button>
+      <button class="btn btn-primary btn-sm" onclick="editSignalement('${s.id}');Modal.close('sigDetailModal')">✏️ Modifier</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="Modal.close('sigDetailModal')">Fermer</button>
+    </div>
+  `;
+  Modal.open('sigDetailModal');
+}
+
+function changeStatus(id, status) {
+  SignalementsManager.update(id, { statut: status });
+  loadSignalements(sigPage);
+}
+
+function archiveSig(id) {
+  confirmAction('Archiver ce signalement ?', () => {
+    SignalementsManager.archive(id);
+    loadSignalements(sigPage);
+  });
+}
+
+function deleteSig(id) {
+  confirmAction('Supprimer définitivement ce signalement ?', () => {
+    SignalementsManager.delete(id);
+    loadSignalements(sigPage);
+  });
+}
+</script>
+</body>
+</html>

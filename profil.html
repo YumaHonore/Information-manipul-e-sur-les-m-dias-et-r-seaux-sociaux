@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Profil - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>👤 Mon Profil</h1>
+        <p>Gérez vos informations personnelles et paramètres de compte</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Profil</div>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">🚪 Déconnexion</button>
+    </div>
+
+    <!-- Profile Banner -->
+    <div class="profile-banner fade-in">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar-lg" id="profileAvatar" style="background:var(--primary)">AG</div>
+        <div class="profile-edit-btn" onclick="document.getElementById('editModal') && Modal.open('editModal')">✏️</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:22px;padding-left:160px">
+      <div>
+        <h2 id="profileName" style="font-size:22px;font-weight:800"></h2>
+        <p id="profileRole" style="font-size:13.5px;color:var(--text-muted)"></p>
+        <p id="profileEmail" style="font-size:13px;color:var(--text-muted)"></p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:flex-start">
+        <button class="btn btn-primary" onclick="Modal.open('editModal')">✏️ Modifier le profil</button>
+        <button class="btn btn-outline-secondary" onclick="Modal.open('pwdModal')">🔒 Changer mot de passe</button>
+      </div>
+    </div>
+
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <!-- Infos -->
+      <div class="card">
+        <div class="card-header">
+          <h3>ℹ️ Informations personnelles</h3>
+        </div>
+        <div class="card-body" id="profileInfos">
+          <!-- Rempli par JS -->
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Mes statistiques</h3>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="gap:14px;margin-bottom:16px">
+            <div class="kpi-card" style="padding:14px">
+              <div class="kpi-value" id="statAnalyses">0</div>
+              <div class="kpi-label">Analyses effectuées</div>
+            </div>
+            <div class="kpi-card" style="padding:14px">
+              <div class="kpi-value" id="statSignalements">0</div>
+              <div class="kpi-label">Signalements traités</div>
+            </div>
+          </div>
+          <div class="chart-container" style="height:160px">
+            <canvas id="profileChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activité récente -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>🕐 Mes activités récentes</h3>
+      </div>
+      <div class="card-body" style="padding:14px 22px">
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--primary)"></div>
+          <div class="activity-content"><h5>🔍 Analyse effectuée</h5><p>Publication WhatsApp analysée - Score 94%</p></div>
+          <div class="activity-time">Il y a 2h</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--warning)"></div>
+          <div class="activity-content"><h5>📢 Signalement traité</h5><p>Signalement urgence - Kinshasa - Confirmé faux</p></div>
+          <div class="activity-time">Il y a 4h</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--success)"></div>
+          <div class="activity-content"><h5>📊 Rapport généré</h5><p>Rapport mensuel Janvier 2026 exporté en PDF</p></div>
+          <div class="activity-time">Il y a 1j</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--danger)"></div>
+          <div class="activity-content"><h5>🚨 Alerte émise</h5><p>Alerte critique - Ebola fake news - Nord-Kivu</p></div>
+          <div class="activity-time">Il y a 2j</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edition Profil -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Modifier mon profil</h3>
+      <button class="modal-close" onclick="Modal.close('editModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="profileForm" onsubmit="saveProfile(event)">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" class="form-control" id="editName" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="editEmail" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Initiales (avatar)</label>
+          <input type="text" class="form-control" id="editAvatar" maxlength="2" placeholder="Ex: AG">
+        </div>
+        <div class="modal-footer" style="padding:14px 0 0">
+          <button type="button" class="btn btn-outline-secondary" onclick="Modal.close('editModal')">Annuler</button>
+          <button type="submit" class="btn btn-primary">💾 Sauvegarder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mot de passe -->
+<div class="modal-overlay" id="pwdModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔒 Changer le mot de passe</h3>
+      <button class="modal-close" onclick="Modal.close('pwdModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="pwdForm" onsubmit="changePassword(event)">
+        <div class="form-group">
+          <label class="form-label">Mot de passe actuel</label>
+          <input type="password" class="form-control" id="currentPwd" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nouveau mot de passe</label>
+          <input type="password" class="form-control" id="newPwd" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmer le nouveau mot de passe</label>
+          <input type="password" class="form-control" id="confirmPwd" required>
+        </div>
+        <div class="modal-footer" style="padding:14px 0 0">
+          <button type="button" class="btn btn-outline-secondary" onclick="Modal.close('pwdModal')">Annuler</button>
+          <button type="submit" class="btn btn-primary">🔒 Changer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('profil.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Mon Profil', 'profil.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadProfile();
+  NotificationsSystem.start(40000);
+});
+
+function loadProfile() {
+  const user = SessionManager.getUser();
+  if (!user) return;
+
+  // Synchro depuis DB
+  const dbUser = UsersManager.getById(user.id) || user;
+
+  const roleColors = { admin:'#1a237e', moderateur:'#e53935', analyste:'#00796b', visiteur:'#7b1fa2' };
+  const roleIcons = { admin:'👑', moderateur:'🛡️', analyste:'🔍', visiteur:'👁️' };
+
+  document.getElementById('profileAvatar').textContent = dbUser.avatar || dbUser.name.substring(0,2).toUpperCase();
+  document.getElementById('profileAvatar').style.background = roleColors[dbUser.role] || 'var(--primary)';
+  document.getElementById('profileName').textContent = dbUser.name;
+  document.getElementById('profileRole').textContent = `${roleIcons[dbUser.role]||''} ${dbUser.role.charAt(0).toUpperCase()+dbUser.role.slice(1)}`;
+  document.getElementById('profileEmail').textContent = `✉️ ${dbUser.email}`;
+  document.getElementById('statAnalyses').textContent = dbUser.analyses || 0;
+  document.getElementById('statSignalements').textContent = dbUser.signalements || 0;
+
+  document.getElementById('profileInfos').innerHTML = `
+    <div class="settings-item">
+      <div class="settings-item-info"><h5>Nom complet</h5></div>
+      <span style="font-size:14px;font-weight:600">${Utils.sanitize(dbUser.name)}</span>
+    </div>
+    <div class="settings-item">
+      <div class="settings-item-info"><h5>Adresse email</h5></div>
+      <span style="font-size:14px">${dbUser.email}</span>
+    </div>
+    <div class="settings-item">
+      <div class="settings-item-info"><h5>Rôle</h5></div>
+      <span class="badge badge-primary" style="background:${roleColors[dbUser.role]}1a;color:${roleColors[dbUser.role]}">${roleIcons[dbUser.role]||''} ${dbUser.role}</span>
+    </div>
+    <div class="settings-item">
+      <div class="settings-item-info"><h5>Statut du compte</h5></div>
+      ${dbUser.status==='active'?'<span class="badge badge-success">✅ Actif</span>':'<span class="badge badge-dark">⏸️ Inactif</span>'}
+    </div>
+    <div class="settings-item">
+      <div class="settings-item-info"><h5>ID utilisateur</h5></div>
+      <code style="font-size:12px;background:var(--body-bg);padding:3px 8px;border-radius:6px">${dbUser.id}</code>
+    </div>
+    <div class="settings-item" style="border-bottom:none">
+      <div class="settings-item-info"><h5>Dernière connexion</h5></div>
+      <span style="font-size:13px;color:var(--text-muted)">${dbUser.lastLogin||'N/A'}</span>
+    </div>
+  `;
+
+  // Pré-remplir formulaire édition
+  document.getElementById('editName').value = dbUser.name;
+  document.getElementById('editEmail').value = dbUser.email;
+  document.getElementById('editAvatar').value = dbUser.avatar || '';
+
+  // Mini graphique activité
+  setTimeout(() => createSparkline('profileChart', [12, 18, 15, 22, 28, 19, 34, 28, 42, 38, 52, 48], 'var(--primary)'), 200);
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const user = SessionManager.getUser();
+  const name = document.getElementById('editName').value.trim();
+  const email = document.getElementById('editEmail').value.trim();
+  const avatar = document.getElementById('editAvatar').value.trim().toUpperCase();
+
+  const updated = UsersManager.update(user.id, { name, email, avatar });
+  if (updated) {
+    SessionManager.setUser({ ...user, name, email, avatar });
+    Modal.close('editModal');
+    loadProfile();
+    Toast.success('Profil mis à jour', 'Vos informations ont été sauvegardées.');
+  }
+}
+
+function changePassword(e) {
+  e.preventDefault();
+  const user = SessionManager.getUser();
+  const dbUser = UsersManager.getById(user.id);
+  const current = document.getElementById('currentPwd').value;
+  const newPwd = document.getElementById('newPwd').value;
+  const confirm = document.getElementById('confirmPwd').value;
+
+  if (dbUser.password !== current) { Toast.error('Erreur', 'Mot de passe actuel incorrect.'); return; }
+  if (newPwd !== confirm) { Toast.error('Erreur', 'Les mots de passe ne correspondent pas.'); return; }
+  if (newPwd.length < 6) { Toast.error('Erreur', 'Le mot de passe doit contenir au moins 6 caractères.'); return; }
+
+  UsersManager.update(user.id, { password: newPwd });
+  Modal.close('pwdModal');
+  document.getElementById('pwdForm').reset();
+  Toast.success('Mot de passe changé', 'Votre mot de passe a été mis à jour.');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistiques - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>📈 Statistiques & Analytiques</h1>
+        <p>Tableau analytique complet de la désinformation en République Démocratique du Congo</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Statistiques</div>
+      </div>
+      <div class="btn-group">
+        <select class="form-control" id="periodFilter" style="width:auto" onchange="updateCharts()">
+          <option value="month">Ce mois</option>
+          <option value="quarter">Ce trimestre</option>
+          <option value="year">Cette année</option>
+          <option value="all">Tout</option>
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportStatsPDF()">📄 Export PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="refreshStats()">↻ Actualiser</button>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid-4 fade-in" style="margin-bottom:22px">
+      <div class="kpi-card">
+        <div class="kpi-value" data-count="837">0</div>
+        <div class="kpi-label">Fake News détectées</div>
+        <div class="kpi-change pos">↑ +27% vs mois dernier</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" data-count="1045">0</div>
+        <div class="kpi-label">Publications analysées</div>
+        <div class="kpi-change pos">↑ +18%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" data-count="312">0</div>
+        <div class="kpi-label">Signalements reçus</div>
+        <div class="kpi-change pos">↑ +22%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">80%</div>
+        <div class="kpi-label">Taux de détection</div>
+        <div class="kpi-change pos">↑ +5%</div>
+      </div>
+    </div>
+
+    <!-- Graphiques Ligne 1 -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Évolution annuelle (2021-2026)</h3>
+          <span class="badge badge-danger">Tendance +600%</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:300px">
+            <canvas id="yearlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🕷️ Analyse par Catégorie (Radar)</h3>
+          <span class="badge badge-primary">6 catégories</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:300px">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphiques Ligne 2 -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 Comparaison mensuelle</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:280px">
+            <canvas id="compChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🌍 Répartition thématique</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:280px">
+            <canvas id="polarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Réseaux & Provinces -->
+    <div class="grid-2 fade-in" style="margin-bottom:22px">
+      <div class="card">
+        <div class="card-header">
+          <h3>📱 Fake News par réseau social</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="socialStatsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🗺️ Top 8 Provinces - Fake News</h3>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="provStatsChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau de synthèse -->
+    <div class="card fade-in" style="margin-bottom:22px">
+      <div class="card-header">
+        <h3>📋 Tableau de Synthèse - Provinces</h3>
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportPublicationsCSV()">📋 Export CSV</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Province</th>
+                <th>Fake News</th>
+                <th>Signalements</th>
+                <th>Analyses</th>
+                <th>Niveau risque</th>
+                <th>Tendance</th>
+                <th>Progression</th>
+              </tr>
+            </thead>
+            <tbody id="provincesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyse temporelle -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h3>⏱️ Évolution Mensuelle Détaillée</h3>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="height:300px">
+          <canvas id="monthlyStatsChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('statistiques.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Statistiques', 'statistiques.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  animateCounters();
+  setTimeout(() => {
+    createYearlyChart('yearlyChart');
+    createRiskRadar('radarChart');
+    createComparisonChart('compChart');
+    createPolarChart('polarChart');
+    createSocialChart('socialStatsChart');
+    createProvinceChart('provStatsChart');
+    createMonthlyChart('monthlyStatsChart');
+    loadProvincesTable();
+  }, 200);
+  NotificationsSystem.start(40000);
+});
+
+const provincesData = [
+  {name:'Kinshasa', fake:285, sigs:142, analyses:380, risque:'critique'},
+  {name:'Nord-Kivu', fake:167, sigs:89, analyses:210, risque:'critique'},
+  {name:'Katanga', fake:134, sigs:67, analyses:178, risque:'élevé'},
+  {name:'Kasaï', fake:98, sigs:48, analyses:130, risque:'élevé'},
+  {name:'Sud-Kivu', fake:87, sigs:44, analyses:115, risque:'élevé'},
+  {name:'Maniema', fake:45, sigs:22, analyses:60, risque:'moyen'},
+  {name:'Équateur', fake:38, sigs:18, analyses:50, risque:'moyen'},
+  {name:'Ituri', fake:32, sigs:16, analyses:43, risque:'moyen'},
+  {name:'Tshopo', fake:28, sigs:14, analyses:38, risque:'faible'},
+  {name:'Nord-Ubangi', fake:22, sigs:11, analyses:30, risque:'faible'}
+];
+
+function loadProvincesTable() {
+  const max = Math.max(...provincesData.map(p=>p.fake));
+  document.getElementById('provincesTable').innerHTML = provincesData.map(p => `
+    <tr>
+      <td><strong style="font-size:13.5px">📍 ${p.name}</strong></td>
+      <td><span style="font-weight:700;font-size:14px;color:var(--danger)">${p.fake}</span></td>
+      <td><span style="font-size:13px">${p.sigs}</span></td>
+      <td><span style="font-size:13px">${p.analyses}</span></td>
+      <td>${Utils.getRiskBadge(p.risque)}</td>
+      <td style="font-size:12px;color:${p.risque==='critique'?'var(--danger)':p.risque==='élevé'?'var(--warning)':'var(--success)'}">
+        ${p.risque==='critique'?'↑ Hausse critique':p.risque==='élevé'?'↑ En hausse':'→ Stable'}
+      </td>
+      <td style="min-width:120px">
+        <div class="progress"><div class="progress-bar ${p.risque==='critique'?'danger':p.risque==='élevé'?'warning':'success'}" style="width:${Math.round(p.fake/max*100)}%"></div></div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateCharts() {
+  Toast.info('Mise à jour', 'Graphiques actualisés pour la période sélectionnée.');
+}
+
+function refreshStats() {
+  Loader.show('Actualisation des statistiques...');
+  setTimeout(() => { Loader.hide(); Toast.success('Actualisé', 'Statistiques mises à jour.'); }, 1200);
+}
+</script>
+</body>
+</html>

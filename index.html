@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FakeGuard RDC - Connexion</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <style>
+    .eye-btn { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:16px; }
+    .pw-wrap { position:relative; }
+    .role-desc { font-size:11.5px; color:var(--text-muted); margin-top:6px; padding:8px 12px; background:rgba(26,35,126,0.05); border-radius:8px; }
+  </style>
+</head>
+<body>
+<div class="login-page">
+  <!-- Particules animées -->
+  <div class="login-particles" id="particles"></div>
+
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">🛡️</div>
+      <h1>DETECTION DES INFORMATIONS TRUQUEES</h1>
+      <p>Plateforme de Détection des Fausses Informations</p>
+      <div class="country-badge">🇨🇩 République Démocratique du Congo</div>
+    </div>
+
+    <div class="login-form">
+      <div id="loginError" class="alert alert-danger" style="display:none">
+        <span>❌</span>
+        <span>Email ou mot de passe incorrect. Veuillez réessayer.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Rôle utilisateur</label>
+        <select class="form-control" id="roleSelect" onchange="fillDemoAccount(this.value)">
+          <option value="">-- Sélectionner votre rôle --</option>
+          <option value="admin">👑 Administrateur</option>
+          <option value="moderateur">🛡️ Modérateur</option>
+          <option value="analyste">🔍 Analyste</option>
+          <option value="visiteur">👁️ Visiteur</option>
+        </select>
+        <div class="role-desc" id="roleDesc" style="display:none"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Adresse email <span>*</span></label>
+        <input type="email" class="form-control" id="loginEmail" placeholder="votre@email.cd" autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mot de passe <span>*</span></label>
+        <div class="pw-wrap">
+          <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="eye-btn" onclick="togglePwd()">👁️</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="rememberMe"> Se souvenir de moi
+        </label>
+        <a href="#" style="font-size:13px;color:var(--primary)">Mot de passe oublié ?</a>
+      </div>
+
+      <button class="login-btn" onclick="doLogin()" id="loginBtn">
+        <span id="btnText">🔐 Se connecter</span>
+        <span id="btnSpinner" class="spinner" style="display:none;width:18px;height:18px;border-width:2px;border-color:rgba(255,255,255,0.3);border-top-color:#fff"></span>
+      </button>
+
+      <div class="login-divider">
+        <span>Comptes de démonstration</span>
+      </div>
+
+      <div class="demo-accounts">
+        <div class="demo-grid">
+          <button class="demo-btn" onclick="fillDemoLogin('admin@fakeguard.cd','admin123','admin')">
+            <span class="role-icon">👑</span> Administrateur
+          </button>
+          <button class="demo-btn" onclick="fillDemoLogin('marie@fakeguard.cd','mod123','moderateur')">
+            <span class="role-icon">🛡️</span> Modérateur
+          </button>
+          <button class="demo-btn" onclick="fillDemoLogin('jean@fakeguard.cd','ana123','analyste')">
+            <span class="role-icon">🔍</span> Analyste
+          </button>
+          <button class="demo-btn" onclick="fillDemoLogin('fatou@fakeguard.cd','vis123','visiteur')">
+            <span class="role-icon">👁️</span> Visiteur
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      🛡️ FakeGuard RDC v2.0 | Plateforme Sécurisée<br>
+      <span>© 2026 Tous droits réservés - RDC</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script>
+  // Générer les particules
+  (function() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 60 + 20;
+      p.style.cssText = `
+        width:${size}px;height:${size}px;
+        top:${Math.random()*100}%;left:${Math.random()*100}%;
+        animation-delay:${Math.random()*8}s;
+        animation-duration:${Math.random()*6+6}s;
+      `;
+      container.appendChild(p);
+    }
+  })();
+
+  const roleDocs = {
+    admin: '👑 Accès complet : gestion des utilisateurs, publications, statistiques, paramètres système.',
+    moderateur: '🛡️ Modération : gestion des signalements, vérification des publications, archivage.',
+    analyste: '🔍 Analyse : analyse de textes, rapports, consultation des statistiques.',
+    visiteur: '👁️ Consultation : accès en lecture seule au dashboard et aux publications.'
+  };
+
+  function fillDemoAccount(role) {
+    const desc = document.getElementById('roleDesc');
+    if (roleDocs[role]) {
+      desc.textContent = roleDocs[role];
+      desc.style.display = 'block';
+    } else {
+      desc.style.display = 'none';
+    }
+  }
+
+  function fillDemoLogin(email, pwd, role) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPassword').value = pwd;
+    const sel = document.getElementById('roleSelect');
+    if (sel) sel.value = role;
+    fillDemoAccount(role);
+    document.getElementById('loginError').style.display = 'none';
+  }
+
+  function togglePwd() {
+    const inp = document.getElementById('loginPassword');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) {
+      document.getElementById('loginError').style.display = 'flex';
+      document.getElementById('loginError').querySelector('span:last-child').textContent = 'Veuillez remplir tous les champs.';
+      return;
+    }
+
+    const btn = document.getElementById('loginBtn');
+    document.getElementById('btnText').style.display = 'none';
+    document.getElementById('btnSpinner').style.display = 'block';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const user = UsersManager.authenticate(email, password);
+      if (user) {
+        SessionManager.setUser(user);
+        if (document.getElementById('rememberMe').checked) {
+          localStorage.setItem('fg_remember', JSON.stringify({ email, password }));
+        }
+        Toast.success('Connexion réussie', `Bienvenue, ${user.name} !`);
+        setTimeout(() => window.location.href = 'dashboard.html', 700);
+      } else {
+        document.getElementById('loginError').style.display = 'flex';
+        document.getElementById('loginError').querySelector('span:last-child').textContent = 'Email ou mot de passe incorrect.';
+        document.getElementById('btnText').style.display = 'block';
+        document.getElementById('btnSpinner').style.display = 'none';
+        btn.disabled = false;
+      }
+    }, 1200);
+  }
+
+  // Touche Entrée pour se connecter
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  // Pré-remplir si souvenir actif
+  document.addEventListener('DOMContentLoaded', () => {
+    const remember = localStorage.getItem('fg_remember');
+    if (remember) {
+      try {
+        const { email, password } = JSON.parse(remember);
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPassword').value = password;
+        document.getElementById('rememberMe').checked = true;
+      } catch {}
+    }
+    // Rediriger si déjà connecté
+    if (SessionManager.isLogged()) {
+      window.location.href = 'dashboard.html';
+    }
+  });
+</script>
+</body>
+</html>

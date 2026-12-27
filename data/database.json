@@ -1,0 +1,91 @@
+{
+  "config": {
+    "appName": "FakeGuard RDC",
+    "version": "2.0.0",
+    "country": "République Démocratique du Congo",
+    "lastUpdate": "2026-01-15"
+  },
+  "users": [
+    {"id":"USR001","name":"Admin Général","email":"admin@fakeguard.cd","password":"admin123","role":"admin","avatar":"AG","color":"#1a237e","status":"active","lastLogin":"2026-01-15 08:30","created":"2026-01-01","analyses":142,"signalements":89},
+    {"id":"USR002","name":"Marie Mulamba","email":"marie@fakeguard.cd","password":"mod123","role":"moderateur","avatar":"MM","color":"#e53935","status":"active","lastLogin":"2026-01-15 09:15","created":"2026-01-03","analyses":98,"signalements":56},
+    {"id":"USR003","name":"Jean-Paul Kabila","email":"jean@fakeguard.cd","password":"ana123","role":"analyste","avatar":"JK","color":"#00796b","status":"active","lastLogin":"2026-01-14 17:20","created":"2026-01-05","analyses":67,"signalements":34},
+    {"id":"USR004","name":"Fatou Diallo","email":"fatou@fakeguard.cd","password":"vis123","role":"visiteur","avatar":"FD","color":"#7b1fa2","status":"inactive","lastLogin":"2026-01-10 11:00","created":"2026-01-08","analyses":12,"signalements":5},
+    {"id":"USR005","name":"Pierre Tshisekedi","email":"pierre@fakeguard.cd","password":"mod456","role":"moderateur","avatar":"PT","color":"#ff6f00","status":"active","lastLogin":"2026-01-15 10:00","created":"2026-01-06","analyses":78,"signalements":41}
+  ],
+  "publications": [
+    {"id":"PUB001","titre":"Le gouvernement RDC distribue 500$ à chaque citoyen","auteur":"@InfoRDC_Official","reseau":"Twitter/X","contenu":"Selon des sources bien informées, le gouvernement congolais va distribuer 500 dollars américains à chaque citoyen dès demain matin. Rendez-vous dans votre commune pour récupérer votre enveloppe. Le président a signé le décret ce soir.","date":"2026-01-14","risque":"critique","statut":"faux","source":"twitter.com/infordc","province":"Kinshasa","analysePar":"Admin Général","score":94,"mots_suspects":["distribue 500$","récupérer votre enveloppe","sources bien informées"],"created":"2026-01-14 18:30"},
+    {"id":"PUB002","titre":"Un médicament miracle guérit le paludisme en 24h vendu à Marché Central","auteur":"Groupe WhatsApp Santé 243","reseau":"WhatsApp","contenu":"URGENT ! Un médicament révolutionnaire vient d'arriver à Kinshasa. Il guérit le paludisme, le VIH et le diabète en seulement 24 heures. Prix 2000 FC. Disponible au Marché Central stand 45. Partagez massivement avec vos proches !","date":"2026-01-13","risque":"critique","statut":"faux","source":"whatsapp","province":"Kinshasa","analysePar":"Marie Mulamba","score":97,"mots_suspects":["médicament révolutionnaire","guérit","URGENT","Partagez massivement"],"created":"2026-01-13 14:20"},
+    {"id":"PUB003","titre":"Elections présidentielles 2028 annulées par la Cour Constitutionnelle","auteur":"Page Facebook Congo Info","reseau":"Facebook","contenu":"BREAKING : La Cour Constitutionnelle vient d'annuler les élections présidentielles prévues en 2028. Cette décision surprise fait suite à une réunion secrète tenue hier soir. Les partis d'opposition appellent à manifester.","date":"2026-01-12","risque":"élevé","statut":"suspect","source":"facebook.com/congoinfo","province":"Kinshasa","analysePar":"Jean-Paul Kabila","score":78,"mots_suspects":["BREAKING","réunion secrète","annulées"],"created":"2026-01-12 10:00"},
+    {"id":"PUB004","titre":"Découverte d'une nouvelle mine d'or au Katanga","auteur":"Radio Okapi","reseau":"Blog","contenu":"Les experts géologiques ont confirmé la découverte d'un important gisement minier dans la région du Katanga. Des études préliminaires sont en cours pour évaluer le potentiel économique de cette découverte.","date":"2026-01-11","risque":"faible","statut":"fiable","source":"radiookapi.net","province":"Katanga","analysePar":"Admin Général","score":15,"mots_suspects":[],"created":"2026-01-11 09:00"},
+    {"id":"PUB005","titre":"TikTok: Virus informatique détruit tous les téléphones Samsung en RDC","auteur":"@TechAlertCongo","reseau":"TikTok","contenu":"ATTENTION ! Un dangereux virus circule sur les réseaux et détruit les téléphones Samsung. Si vous recevez un message avec le code #2026VIRUS, éteignez immédiatement votre téléphone. Partagez pour sauver vos amis !","date":"2026-01-10","risque":"élevé","statut":"manipulé","source":"tiktok.com","province":"Nord-Kivu","analysePar":"Marie Mulamba","score":85,"mots_suspects":["ATTENTION","virus","détruit","Partagez pour sauver"],"created":"2026-01-10 16:45"},
+    {"id":"PUB006","titre":"Le dollar américain supprimé en RDC, retour au Zaïre","auteur":"Économie Congo 24","reseau":"Facebook","contenu":"Selon notre source exclusive au Ministère des Finances, le gouvernement prépare en secret le retour de l'ancienne monnaie nationale. Le dollar sera interdit dès le 1er février 2026.","date":"2026-01-09","risque":"critique","statut":"faux","source":"facebook.com","province":"Kinshasa","analysePar":"Pierre Tshisekedi","score":91,"mots_suspects":["source exclusive","en secret","interdit"],"created":"2026-01-09 08:15"},
+    {"id":"PUB007","titre":"Ebola de retour à Goma, 50 morts non signalés","auteur":"Groupe WhatsApp Santé Nord","reseau":"WhatsApp","contenu":"Sources sûres confirment retour Ebola à Goma. 50 personnes déjà mortes. Gouvernement cache l'information. Évitez tout contact avec les Kivu-iens. Propagez l'info pour sauver des vies !!","date":"2026-01-08","risque":"critique","statut":"faux","source":"whatsapp","province":"Nord-Kivu","analysePar":"Admin Général","score":98,"mots_suspects":["Sources sûres","cache l'information","Propagez l'info","50 morts"],"created":"2026-01-08 20:00"},
+    {"id":"PUB008","titre":"Inauguration du nouveau pont sur le fleuve Congo","auteur":"Présidence RDC","reseau":"Twitter/X","contenu":"Le Président de la République a inauguré aujourd'hui le nouveau pont reliant Kinshasa à Brazzaville. Ce projet d'infrastructure majeur a été réalisé avec le soutien de partenaires internationaux.","date":"2026-01-07","risque":"faible","statut":"fiable","source":"presidence.cd","province":"Kinshasa","analysePar":"Jean-Paul Kabila","score":8,"mots_suspects":[],"created":"2026-01-07 12:00"}
+  ],
+  "signalements": [
+    {"id":"SIG001","titre":"Rumeur sur coupure d'internet nationale","signalePar":"Utilisateur anonyme","contact":"08500xxxx","reseau":"WhatsApp","province":"Kinshasa","description":"Un message viral dit que le gouvernement va couper internet pendant 30 jours à partir de lundi prochain. Ce message circule massivement sur WhatsApp.","statut":"en_cours","priorite":"urgent","dateSignalement":"2026-01-15 07:30","assigneA":"Marie Mulamba","created":"2026-01-15"},
+    {"id":"SIG002","titre":"Fausse liste des gagnants Loterie Nationale","signalePar":"Citoyen Mulumba K.","contact":"0815678901","reseau":"Facebook","province":"Lubumbashi","description":"Une liste circule sur Facebook prétendant être les gagnants de la Loterie Nationale. Des gens ont payé pour récupérer leurs prétendus gains.","statut":"verifie","priorite":"élevé","dateSignalement":"2026-01-14 14:20","assigneA":"Jean-Paul Kabila","created":"2026-01-14"},
+    {"id":"SIG003","titre":"Photos de violence fabriquées attribuées au Kasaï","signalePar":"Journaliste J. Mbala","contact":"0997654321","reseau":"Twitter/X","province":"Kasaï","description":"Des photos de violence provenant d'un autre pays sont partagées en prétendant qu'elles viennent du Kasaï pour créer la panique.","statut":"confirme_faux","priorite":"critique","dateSignalement":"2026-01-13 09:00","assigneA":"Admin Général","created":"2026-01-13"},
+    {"id":"SIG004","titre":"Annonce de recrutement frauduleux armée RDC","signalePar":"Inconnu","contact":"N/A","reseau":"TikTok","province":"Sud-Kivu","description":"Une vidéo TikTok annonce un faux recrutement dans l'armée congolaise, demandant 50$ de frais d'inscription.","statut":"archive","priorite":"moyen","dateSignalement":"2026-01-12 16:45","assigneA":"Marie Mulamba","created":"2026-01-12"},
+    {"id":"SIG005","titre":"Faux décret sur hausse du salaire minimum","signalePar":"Syndicaliste A. Lumbala","contact":"0810987654","reseau":"Facebook","province":"Kinshasa","description":"Un faux document officiel circule annonçant une hausse immédiate du salaire minimum. Le document imite le papier à en-tête de la présidence.","statut":"en_cours","priorite":"élevé","dateSignalement":"2026-01-15 10:15","assigneA":"Pierre Tshisekedi","created":"2026-01-15"}
+  ],
+  "statistiques": {
+    "mensuelle": {
+      "labels": ["Juil", "Août", "Sep", "Oct", "Nov", "Déc", "Jan"],
+      "fakNews": [34, 45, 38, 67, 72, 58, 89],
+      "signalements": [18, 28, 22, 45, 50, 39, 62],
+      "analyses": [55, 80, 65, 110, 115, 95, 142]
+    },
+    "annuelle": {
+      "labels": ["2021", "2022", "2023", "2024", "2025", "2026"],
+      "fakNews": [120, 210, 345, 480, 620, 89],
+      "signalements": [80, 145, 230, 310, 420, 62]
+    },
+    "parReseau": {
+      "Facebook": 312,
+      "WhatsApp": 267,
+      "Twitter/X": 189,
+      "TikTok": 145,
+      "YouTube": 78,
+      "Blog/Web": 54
+    },
+    "parProvince": {
+      "Kinshasa": 285,
+      "Nord-Kivu": 167,
+      "Katanga": 134,
+      "Kasaï": 98,
+      "Sud-Kivu": 87,
+      "Maniema": 45,
+      "Équateur": 38,
+      "Autres": 191
+    },
+    "parStatut": {
+      "Faux": 425,
+      "Suspect": 234,
+      "Manipulé": 178,
+      "Fiable": 208
+    },
+    "totaux": {
+      "fakNewsDetectees": 837,
+      "publicationsAnalysees": 1045,
+      "signalementsRecus": 312,
+      "utilisateursActifs": 5,
+      "alertesCritiques": 23,
+      "reseauxSurveilles": 6
+    }
+  },
+  "activites": [
+    {"id":"ACT001","type":"fake_detected","titre":"Nouvelle fake news détectée","description":"Publication suspecte sur WhatsApp à propos d'Ebola","temps":"Il y a 5 min","couleur":"#d32f2f","icone":"🚨"},
+    {"id":"ACT002","type":"signalement","titre":"Nouveau signalement reçu","description":"Signalement urgence: rumeur coupure internet","temps":"Il y a 12 min","couleur":"#ff6f00","icone":"📢"},
+    {"id":"ACT003","type":"analyse","titre":"Analyse terminée","description":"Publication Facebook classée : FAUX (score 94%)","temps":"Il y a 25 min","couleur":"#1a237e","icone":"🔍"},
+    {"id":"ACT004","type":"user","titre":"Connexion administrateur","description":"Admin Général connecté depuis Kinshasa","temps":"Il y a 45 min","couleur":"#00796b","icone":"👤"},
+    {"id":"ACT005","type":"rapport","titre":"Rapport mensuel généré","description":"Rapport Janvier 2026 disponible en PDF","temps":"Il y a 2h","couleur":"#7b1fa2","icone":"📊"}
+  ],
+  "provinces": [
+    "Kinshasa","Kongo-Central","Kwango","Kwilu","Mai-Ndombe","Kasaï","Kasaï-Central","Kasaï-Oriental","Lomami","Sankuru","Maniema","Sud-Kivu","Nord-Kivu","Ituri","Haut-Uélé","Tshopo","Bas-Uélé","Nord-Ubangi","Mongala","Sud-Ubangi","Équateur","Tshuapa","Tanganyika","Haut-Lomami","Lualaba","Haut-Katanga"
+  ],
+  "reseaux": ["Facebook","Twitter/X","WhatsApp","TikTok","YouTube","Blog/Web","Instagram","Telegram","LinkedIn"],
+  "niveauxRisque": ["critique","élevé","moyen","faible"],
+  "statuts": ["faux","suspect","manipulé","fiable","en_cours"],
+  "roles": ["admin","moderateur","analyste","visiteur"]
+}

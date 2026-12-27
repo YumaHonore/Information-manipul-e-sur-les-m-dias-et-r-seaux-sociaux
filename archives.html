@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archives - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>📁 Archives Numériques</h1>
+        <p>Consultez et gérez tous les contenus archivés de la plateforme FakeGuard RDC</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Archives</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm" onclick="ExportManager.exportPublicationsCSV()">📋 Exporter tout</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllArchives()">🗑️ Vider les archives</button>
+      </div>
+    </div>
+
+    <!-- Stats archives -->
+    <div class="stats-grid fade-in" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="stat-card" style="--stat-color:var(--primary);--stat-bg:rgba(26,35,126,0.1)">
+        <div class="stat-icon">📁</div>
+        <div class="stat-info"><h3 id="totalArchives">0</h3><p>Total archives</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--danger);--stat-bg:rgba(211,47,47,0.1)">
+        <div class="stat-icon">📰</div>
+        <div class="stat-info"><h3 id="pubArchives">0</h3><p>Publications</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--warning);--stat-bg:rgba(255,171,0,0.1)">
+        <div class="stat-icon">📢</div>
+        <div class="stat-info"><h3 id="sigArchives">0</h3><p>Signalements</p></div>
+      </div>
+      <div class="stat-card" style="--stat-color:var(--success);--stat-bg:rgba(0,200,83,0.1)">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-info"><h3 id="analyseArchives">0</h3><p>Analyses</p></div>
+      </div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <div class="tabs" style="border-bottom:none;margin-bottom:0">
+          <button class="tab-btn active" onclick="switchTab('all',this)">📂 Tout</button>
+          <button class="tab-btn" onclick="switchTab('publication',this)">📰 Publications</button>
+          <button class="tab-btn" onclick="switchTab('signalement',this)">📢 Signalements</button>
+          <button class="tab-btn" onclick="switchTab('analyse',this)">🔍 Analyses</button>
+        </div>
+        <div class="search-input-wrap" style="max-width:300px">
+          <span class="si">🔍</span>
+          <input type="text" id="archiveSearch" placeholder="Rechercher dans les archives..." oninput="filterArchives()">
+        </div>
+      </div>
+      <div class="card-body" id="archivesContainer" style="padding:14px 22px"></div>
+      <div class="card-footer" id="archivesPag" style="display:flex;justify-content:flex-end"></div>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/crud.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+let currentTab = 'all', archivePage = 1;
+const ARC_PER_PAGE = 10;
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  document.getElementById('sidebar').innerHTML = buildSidebar('archives.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Archives', 'archives.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadArchives();
+  NotificationsSystem.start(40000);
+});
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadArchives();
+}
+
+function filterArchives() { loadArchives(); }
+
+function loadArchives(page = 1) {
+  archivePage = page;
+  let archives = db.getCollection('archives');
+
+  // Fusionner analyses histoire
+  const anaHistory = JSON.parse(localStorage.getItem('fg_analyse_history') || '[]');
+  const anaArchives = anaHistory.map(a => ({
+    id: a.id || Utils.generateId('ANA'),
+    titre: a.text || 'Analyse sans titre',
+    type: 'analyse',
+    statut: a.categorie,
+    archivedAt: a.date,
+    reseau: a.reseau || '-',
+    province: '-'
+  }));
+
+  let allData = [...archives, ...anaArchives];
+
+  if (currentTab !== 'all') allData = allData.filter(a => a.type === currentTab);
+
+  const q = document.getElementById('archiveSearch').value.toLowerCase();
+  if (q) allData = allData.filter(a => (a.titre||'').toLowerCase().includes(q) || (a.type||'').toLowerCase().includes(q));
+
+  document.getElementById('totalArchives').textContent = allData.length;
+  document.getElementById('pubArchives').textContent = [...archives, ...anaArchives].filter(a=>a.type==='publication').length;
+  document.getElementById('sigArchives').textContent = [...archives, ...anaArchives].filter(a=>a.type==='signalement').length;
+  document.getElementById('analyseArchives').textContent = anaArchives.length;
+
+  const start = (archivePage-1)*ARC_PER_PAGE;
+  const pageData = allData.slice(start, start+ARC_PER_PAGE);
+
+  if (!pageData.length) {
+    document.getElementById('archivesContainer').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Aucune archive trouvée</h3>
+        <p>Les éléments archivés apparaîtront ici</p>
+      </div>`;
+    document.getElementById('archivesPag').innerHTML = '';
+    return;
+  }
+
+  const typeIcons = { publication: '📰', signalement: '📢', analyse: '🔍' };
+  const typeColors = { publication: '#1a237e', signalement: '#ff6f00', analyse: '#7b1fa2' };
+
+  document.getElementById('archivesContainer').innerHTML = pageData.map(a => `
+    <div class="archive-card" style="margin-bottom:8px">
+      <span class="archive-icon">${typeIcons[a.type]||'📁'}</span>
+      <div class="archive-info">
+        <h5>${Utils.sanitize((a.titre||'Sans titre').substring(0,70))}</h5>
+        <p>${a.reseau||''} ${a.province&&a.province!=='-'?'• 📍'+a.province:''} • Type: ${a.type||'N/A'}</p>
+      </div>
+      <div class="archive-meta">
+        ${a.statut ? Utils.getStatusBadge(a.statut) : ''}
+        <div class="date" style="margin-top:4px;font-size:11px;color:var(--text-muted)">${a.archivedAt||a.date||'-'}</div>
+      </div>
+      <div style="display:flex;gap:4px;margin-left:8px">
+        <button class="btn btn-info btn-icon btn-sm" onclick="viewArchive('${a.id}')" data-tooltip="Voir">👁️</button>
+        <button class="btn btn-danger btn-icon btn-sm" onclick="deleteArchive('${a.id}',this)" data-tooltip="Supprimer">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Pagination
+  const totalPages = Math.ceil(allData.length / ARC_PER_PAGE);
+  if (totalPages > 1) {
+    let pag = '<div class="pagination">';
+    pag += `<button class="page-btn" ${archivePage===1?'disabled':''} onclick="loadArchives(${archivePage-1})">‹</button>`;
+    for (let i=1; i<=totalPages; i++) pag += `<button class="page-btn ${i===archivePage?'active':''}" onclick="loadArchives(${i})">${i}</button>`;
+    pag += `<button class="page-btn" ${archivePage===totalPages?'disabled':''} onclick="loadArchives(${archivePage+1})">›</button>`;
+    pag += '</div>';
+    document.getElementById('archivesPag').innerHTML = pag;
+  } else document.getElementById('archivesPag').innerHTML = '';
+}
+
+function viewArchive(id) {
+  Toast.info('Archive', `Consultation de l'archive ${id}`);
+}
+
+function deleteArchive(id, btn) {
+  confirmAction('Supprimer cet élément des archives ?', () => {
+    const archives = db.getCollection('archives');
+    const idx = archives.findIndex(a => a.id === id);
+    if (idx !== -1) {
+      archives.splice(idx, 1);
+      db.saveCollection('archives', archives);
+    } else {
+      // Archive d'analyse
+      const history = JSON.parse(localStorage.getItem('fg_analyse_history') || '[]');
+      const ni = history.findIndex(a => a.id === id);
+      if (ni !== -1) { history.splice(ni, 1); localStorage.setItem('fg_analyse_history', JSON.stringify(history)); }
+    }
+    Toast.success('Supprimé', 'Élément supprimé des archives.');
+    loadArchives(archivePage);
+  });
+}
+
+function clearAllArchives() {
+  confirmAction('⚠️ Vider TOUTES les archives ? Cette action est irréversible.', () => {
+    db.saveCollection('archives', []);
+    localStorage.removeItem('fg_analyse_history');
+    Toast.success('Archives vidées', 'Toutes les archives ont été supprimées.');
+    loadArchives();
+  });
+}
+</script>
+</body>
+</html>

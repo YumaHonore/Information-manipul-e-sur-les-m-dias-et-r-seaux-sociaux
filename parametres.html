@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paramètres - FakeGuard RDC</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <nav class="navbar" id="navbar"></nav>
+  <div id="notifPanelWrapper"></div>
+
+  <div class="page-content">
+    <div class="page-header fade-in">
+      <div>
+        <h1>⚙️ Paramètres Système</h1>
+        <p>Configurez l'application FakeGuard RDC selon vos préférences</p>
+        <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> › Paramètres</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary" onclick="resetSettings()">↺ Réinitialiser</button>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Sauvegarder tout</button>
+      </div>
+    </div>
+
+    <!-- Navigation paramètres -->
+    <div class="grid-2 fade-in" style="align-items:start">
+      <!-- Colonne 1 -->
+      <div>
+        <!-- Interface -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span style="font-size:18px">🎨</span>
+            <h3>Apparence & Interface</h3>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Mode sombre</h5>
+                <p>Activer le thème sombre pour réduire la fatigue oculaire</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Animations</h5>
+                <p>Activer les animations fluides dans l'interface</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="animationsToggle" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Langue</h5>
+                <p>Langue de l'interface</p>
+              </div>
+              <select class="form-control" style="width:auto">
+                <option selected>🇫🇷 Français</option>
+                <option>🇬🇧 English</option>
+                <option>🇨🇩 Lingala</option>
+                <option>🇨🇩 Swahili</option>
+              </select>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info">
+                <h5>Éléments par page</h5>
+                <p>Nombre d'éléments affichés dans les listes</p>
+              </div>
+              <select class="form-control" id="perPage" style="width:auto">
+                <option value="5">5</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span style="font-size:18px">🔔</span>
+            <h3>Notifications</h3>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Notifications temps réel</h5>
+                <p>Alertes automatiques des nouvelles détections</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifRealtime" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Alertes critiques</h5>
+                <p>Notification immédiate pour les fake news critiques</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifCritical" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Résumé quotidien</h5>
+                <p>Récapitulatif quotidien des activités</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifDaily">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info">
+                <h5>Intervalle des alertes</h5>
+                <p>Fréquence des notifications automatiques</p>
+              </div>
+              <select class="form-control" id="notifInterval" style="width:auto">
+                <option value="15">15 secondes</option>
+                <option value="30" selected>30 secondes</option>
+                <option value="60">1 minute</option>
+                <option value="300">5 minutes</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne 2 -->
+      <div>
+        <!-- Analyse -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span style="font-size:18px">🔍</span>
+            <h3>Paramètres d'Analyse</h3>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Seuil fake news (critiques)</h5>
+                <p>Score minimum pour classifier comme fake news critique</p>
+              </div>
+              <input type="number" class="form-control" id="thresholdCritical" value="75" min="50" max="100" style="width:80px">
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Seuil contenu suspect</h5>
+                <p>Score minimum pour marquer comme suspect</p>
+              </div>
+              <input type="number" class="form-control" id="thresholdSuspect" value="35" min="10" max="74" style="width:80px">
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Analyse automatique</h5>
+                <p>Analyser automatiquement les nouvelles publications</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoAnalyse" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info">
+                <h5>Conserver l'historique</h5>
+                <p>Nombre d'analyses à conserver dans l'historique</p>
+              </div>
+              <select class="form-control" id="historyLimit" style="width:auto">
+                <option value="25">25 analyses</option>
+                <option value="50" selected>50 analyses</option>
+                <option value="100">100 analyses</option>
+                <option value="500">500 analyses</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Données -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span style="font-size:18px">💾</span>
+            <h3>Gestion des Données</h3>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Sauvegarde automatique</h5>
+                <p>Sauvegarder automatiquement les modifications</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoSave" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info">
+                <h5>Réinitialiser les données</h5>
+                <p>Remettre toutes les données à zéro (action irréversible)</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span style="font-size:18px">🔒</span>
+            <h3>Sécurité</h3>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <h5>Déconnexion automatique</h5>
+                <p>Durée d'inactivité avant déconnexion</p>
+              </div>
+              <select class="form-control" id="autoLogout" style="width:auto">
+                <option value="0">Désactivé</option>
+                <option value="30">30 minutes</option>
+                <option value="60" selected>1 heure</option>
+                <option value="240">4 heures</option>
+              </select>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info">
+                <h5>Journalisation des accès</h5>
+                <p>Enregistrer toutes les connexions et actions</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="accessLog" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Infos système -->
+        <div class="card" style="margin-top:0">
+          <div class="card-header"><h3>ℹ️ Informations système</h3></div>
+          <div class="card-body" style="padding:14px 22px">
+            <div class="settings-item">
+              <div class="settings-item-info"><h5>Version</h5></div>
+              <code>FakeGuard RDC v2.0.0</code>
+            </div>
+            <div class="settings-item">
+              <div class="settings-item-info"><h5>Stockage utilisé</h5></div>
+              <span id="storageUsed" style="font-size:13px;font-weight:600">Calcul...</span>
+            </div>
+            <div class="settings-item" style="border-bottom:none">
+              <div class="settings-item-info"><h5>Dernière mise à jour</h5></div>
+              <span style="font-size:13px;color:var(--text-muted)">Janvier 2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/notifications.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!SessionManager.requireAuth()) return;
+  if (!SessionManager.hasRole(['admin','moderateur'])) {
+    Toast.error('Accès limité', 'Certaines options sont réservées aux administrateurs.');
+  }
+  document.getElementById('sidebar').innerHTML = buildSidebar('parametres.html');
+  document.getElementById('navbar').innerHTML = buildNavbar('Paramètres', 'parametres.html');
+  document.getElementById('notifPanelWrapper').innerHTML = buildNotifPanel();
+  loadSettings();
+  calcStorage();
+  NotificationsSystem.start(40000);
+});
+
+function loadSettings() {
+  const settings = JSON.parse(localStorage.getItem('fg_settings') || '{}');
+  const isDark = ThemeManager.get() === 'dark';
+  document.getElementById('darkModeToggle').checked = isDark;
+  if (settings.notifRealtime !== undefined) document.getElementById('notifRealtime').checked = settings.notifRealtime;
+  if (settings.notifCritical !== undefined) document.getElementById('notifCritical').checked = settings.notifCritical;
+  if (settings.autoAnalyse !== undefined) document.getElementById('autoAnalyse').checked = settings.autoAnalyse;
+  if (settings.autoSave !== undefined) document.getElementById('autoSave').checked = settings.autoSave;
+  if (settings.thresholdCritical) document.getElementById('thresholdCritical').value = settings.thresholdCritical;
+  if (settings.thresholdSuspect) document.getElementById('thresholdSuspect').value = settings.thresholdSuspect;
+}
+
+function toggleDarkMode(cb) {
+  ThemeManager.set(cb.checked ? 'dark' : 'light');
+  Toast.info('Thème', `Mode ${cb.checked ? 'sombre' : 'clair'} activé.`);
+}
+
+function saveSettings() {
+  const settings = {
+    notifRealtime: document.getElementById('notifRealtime').checked,
+    notifCritical: document.getElementById('notifCritical').checked,
+    notifDaily: document.getElementById('notifDaily').checked,
+    autoAnalyse: document.getElementById('autoAnalyse').checked,
+    autoSave: document.getElementById('autoSave').checked,
+    accessLog: document.getElementById('accessLog').checked,
+    thresholdCritical: document.getElementById('thresholdCritical').value,
+    thresholdSuspect: document.getElementById('thresholdSuspect').value,
+    perPage: document.getElementById('perPage').value,
+    historyLimit: document.getElementById('historyLimit').value,
+    notifInterval: document.getElementById('notifInterval').value,
+    savedAt: Utils.now()
+  };
+  localStorage.setItem('fg_settings', JSON.stringify(settings));
+  Toast.success('Paramètres sauvegardés', 'Vos préférences ont été enregistrées.');
+}
+
+function resetSettings() {
+  confirmAction('Réinitialiser tous les paramètres aux valeurs par défaut ?', () => {
+    localStorage.removeItem('fg_settings');
+    ThemeManager.set('light');
+    loadSettings();
+    Toast.success('Réinitialisé', 'Paramètres remis par défaut.');
+  });
+}
+
+function resetAllData() {
+  if (!SessionManager.hasRole(['admin'])) {
+    Toast.error('Accès refusé', 'Seul l\'administrateur peut réinitialiser les données.');
+    return;
+  }
+  confirmAction('⚠️ ATTENTION : Cette action va supprimer TOUTES les données (publications, signalements, archives, historique). Action irréversible !', () => {
+    localStorage.removeItem('fg_database');
+    localStorage.removeItem('fg_analyse_history');
+    Toast.success('Données réinitialisées', 'Toutes les données ont été supprimées. Rechargement...');
+    setTimeout(() => window.location.reload(), 1500);
+  });
+}
+
+function calcStorage() {
+  let total = 0;
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) total += localStorage[key].length * 2;
+  }
+  const kb = (total / 1024).toFixed(1);
+  const mb = (total / (1024*1024)).toFixed(2);
+  document.getElementById('storageUsed').textContent = `${kb} KB (${mb} MB)`;
+}
+</script>
+</body>
+</html>
